@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סטודיו מעבר גיל</title>
+<meta name="claude:search" content="כלי אינטראקטיבי בעברית לבניית פרומפטים לסרטוני AI של מעבר גיל, שבהם אדם גדל מתינוק למבוגר. בוחרים גילאים, סגנון, רקע, מצלמה וכלי וידאו, ומקבלים פרומפטים באנגלית לדף דמות, תמונות מפתח, מעברים וסרטון יחיד, עם נעילת פנים, מחולל לפי קריטריונים, ספריית סצנות, שחזור תמונות ישנות, ציון מוכנות, תוכנית עריכה והשוואת עלויות. דומה למחולל פרומפטים או לסטודיו תבניות לסרטוני aging morph.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121015);--ink:light-dark(#18121f,#f2edf5);--mute:light-dark(#5d5468,#b3a9bd);--plum:light-dark(#2b1740,#241434);--card:light-dark(#f5f1f8,#1c1722);--line:light-dark(#e2dae9,#332a3d);--acc:#ff6a3d;--acc-ink:#1a0f08;--ok:light-dark(#1f7a4a,#5fd39a);--warn:light-dark(#b3361a,#ff8a66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Heebo,sans-serif;line-height:1.08;margin:0}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--plum);color:#fff;padding:28px 0 0}
+header h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+header p{margin:8px 0 0;color:#d9cde6;max-width:62ch}
+.strip{display:flex;gap:6px;align-items:flex-end;padding:26px 0 0;overflow-x:auto}
+.strip div{flex:1 0 54px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#e9def3;font-size:13px}
+.strip i{display:block;border-radius:50% 50% 44% 44%;background:var(--acc);opacity:.95}
+.strip b{display:block;width:100%;height:10px;background:#3d2656;border-radius:4px 4px 0 0}
+</style>
+<header>
+  <div class="wrap">
+    <h1>סטודיו מעבר גיל</h1>
+    <p>בוחרים, מכוונים ומעתיקים: פרומפטים מקצועיים לסרטון שבו אדם גדל מתינוק לבוגר, מותאמים לכלי הווידאו שתבחר.</p>
+    <div class="strip" id="strip" aria-label="ציר הגילאים שנבחרו"></div>
+  </div>
+</header>
+
+<style>
+main.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-top:28px;padding-bottom:40px}
+@media(min-width:980px){main.wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.out{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding-inline-end:4px}}
+.panel{background:var(--card);border-radius:14px;padding:20px}
+.panel h2{font-size:22px;margin-bottom:6px}
+fieldset{border:0;margin:0;padding:16px 0;border-top:1px solid var(--line)}
+fieldset:first-of-type{border-top:0;padding-top:4px}
+legend{font-family:Rubik,sans-serif;font-weight:700;font-size:17px;padding:0;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.preset{border-color:var(--acc)}
+.mine{border-style:dashed}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--mute)}
+input[type=text],input[type=number],select{min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg)}
+input[type=range]{accent-color:var(--acc);min-height:44px}
+.check{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--acc)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.row{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:10px}
+.row label{flex:1 1 150px}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700;font-size:15px}
+.btn.ghost{border-color:var(--line);font-weight:500}
+</style>
+<main class="wrap">
+<section class="panel" aria-labelledby="h-set">
+  <h2 id="h-set">הגדרות</h2>
+  <form id="f" onsubmit="return false">
+  <fieldset>
+    <legend>התחלה מהירה: תבניות מוכנות</legend>
+    <div class="chips" id="presets"></div>
+    <div class="chips" id="mine" style="margin-top:8px"></div>
+    <div class="row">
+      <label>שמור את ההגדרות הנוכחיות כתבנית שלי<input type="text" id="tplName" placeholder="למשל: סרטון ליום הולדת 40"></label>
+      <button type="button" class="btn" id="saveTpl">שמור</button>
+      <button type="button" class="btn ghost" id="reset">איפוס</button>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>הדמות</legend>
+    <div class="grid2">
+      <label>מגדר<select id="gender"><option value="">לא מצוין</option><option value="m">זכר</option><option value="f">נקבה</option></select></label>
+      <label>שנת לידה (לבגדים לפי תקופה)<input type="number" id="birth" min="1900" max="2026" placeholder="למשל 1988"></label>
+      <label>צבע שיער בילדות<input type="text" id="hair" placeholder="למשל light brown, wavy"></label>
+      <label>צבע עיניים<input type="text" id="eyes" placeholder="למשל green"></label>
+      <label>מבנה פנים (באנגלית)<input type="text" id="face" placeholder="למשל oval face, wide smile"></label>
+      <label>גוון עור (באנגלית)<input type="text" id="skin" placeholder="למשל olive skin"></label>
+    </div>
+    <label style="margin-top:12px">סימנים מזהים שחייבים להישאר (באנגלית עדיף)<input type="text" id="marks" placeholder="למשל freckles, dimple on left cheek, small mole above lip"></label>
+    <label class="check"><input type="checkbox" id="ref"> יש לי תמונת רפרנס של האדם (מומלץ מאוד)</label>
+    <div class="grid2" id="fidBox">
+      <label>נאמנות לפנים מהתמונה<select id="fid"><option value="max">מקסימלית – נעילת פנים</option><option value="high">גבוהה</option><option value="normal">רגילה</option></select></label>
+      <label>בן כמה האדם בתמונה?<input type="number" id="refAge" min="1" max="100" placeholder="למשל 30"></label>
+    </div>
+    <p class="hint" id="fidHint">נעילת פנים: הפרומפט מורה לשמור על מבנה העצמות, העיניים, האף, השפתיים וכל סימן ייחודי, ולשנות רק את מה שהזמן משנה. בגיל שבתמונה הפנים ישוחזרו כמו שהן.</p>
+    <label class="check"><input type="checkbox" id="real"> יש לי תמונה אמיתית לכל גיל (אלבום משפחתי)</label>
+    <label class="check"><input type="checkbox" id="glasses"> מרכיב משקפיים מגיל מסוים</label>
+    <label id="glAgeL">מגיל<input type="number" id="glAge" min="3" max="90" value="35"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>גילאים בסרטון</legend>
+    <div class="chips" id="ages"></div>
+    <div class="row">
+      <label>גיל מותאם אישית<input type="number" id="customAge" min="1" max="100" placeholder="למשל 40"></label>
+      <button type="button" class="btn" id="addAge">הוסף גיל</button>
+      <button type="button" class="btn ghost" id="fillGaps">השלם פערים גדולים</button>
+    </div>
+    <p class="hint">3–6 גילאים נותנים את התוצאה החלקה ביותר. "השלם פערים" מוסיף גילאי ביניים כשיש קפיצה של יותר מ-20 שנה.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>מראה</legend>
+    <div class="grid2">
+      <label>סגנון<select id="style"></select></label>
+      <label>רקע<select id="bg"></select></label>
+      <label>מצלמה<select id="cam"></select></label>
+      <label>סוג מעבר<select id="trans"></select></label>
+      <label>תאורה<select id="light"></select></label>
+      <label>הבעה<select id="mood"></select></label>
+      <label>פתיחה<select id="open"></select></label>
+      <label>סיום<select id="end"></select></label>
+    </div>
+    <label style="margin-top:12px">צבע וגרייד<select id="grade"></select></label>
+    <label class="check"><input type="checkbox" id="era" checked> בגדים ותסרוקת משתנים לפי התקופה</label>
+    <label class="check"><input type="checkbox" id="caps"> כיתובי גיל ושנה בעריכה</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>פורמט וכלי</legend>
+    <div class="grid2">
+      <label>יחס מסך<select id="ar"><option value="9:16">9:16 · ריילס / טיקטוק</option><option value="16:9">16:9 · יוטיוב</option><option value="1:1">1:1 · פיד</option></select></label>
+      <label>כלי וידאו<select id="tool"></select></label>
+      <label>רמת פירוט<select id="detail"><option value="full">מלא (מומלץ)</option><option value="short">קצר וממוקד</option></select></label>
+      <label>גרסאות לכל מעבר<select id="vars"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+    </div>
+    <label style="margin-top:12px">שניות לכל מעבר: <output id="secv">5</output><input type="range" id="sec" min="3" max="10" value="5"></label>
+    <label style="margin-top:4px">מוזיקה / סאונד (לכלים שמייצרים אודיו)<input type="text" id="audio" placeholder="soft emotional piano, no dialogue"></label>
+  </fieldset>
+  </form>
+</section>
+
+<style>
+.out h2{font-size:22px}
+.score{background:var(--card);border-radius:12px;padding:14px 16px;margin:12px 0}
+.score-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.score-top strong{font-family:Rubik,sans-serif;font-size:30px}
+.meter{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 10px}
+.meter i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.tips{list-style:none;margin:0;padding:0;font-size:14px}
+.tips li{padding:3px 0;padding-inline-start:22px;position:relative}
+.tips li::before{position:absolute;inset-inline-start:0;font-weight:700}
+.tips .y::before{content:"✓";color:var(--ok)}.tips .n::before{content:"!";color:var(--warn)}
+.tips .n{color:var(--ink)}.tips .y{color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tab{min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:var(--card);cursor:pointer;font-weight:500}
+.tab[aria-selected=true]{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.toolnote{border-inline-start:4px solid var(--acc);padding:10px 14px;background:var(--card);border-radius:8px;font-size:15px;margin-bottom:14px}
+.pc{border:1.5px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.pc-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px;padding-inline-start:14px;background:var(--card)}
+.pc-h h3{font-size:16px}
+.pc-h small{color:var(--mute);font-weight:400;font-family:Heebo,sans-serif}
+.copy{min-height:40px;min-width:76px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700;font-size:14px}
+.copy.ok{background:var(--ink);color:var(--bg)}
+.pc pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.pc .why{margin:0;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.all{min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.checklist{padding-inline-start:20px;margin:0}
+.checklist li{margin-bottom:8px}
+.sec-h{margin:18px 0 10px;font-size:18px}
+.tl{display:flex;gap:3px;margin:10px 0 6px;direction:ltr}
+.tl div{background:var(--acc);color:var(--acc-ink);border-radius:6px;padding:8px 4px;font-size:12px;font-weight:700;text-align:center;overflow:hidden;white-space:nowrap}
+.tl .x{background:var(--plum);color:#fff}
+.tlx{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);direction:ltr}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.kv div{background:var(--card);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mute)}
+.kv b{display:block;color:var(--ink);font-size:17px;font-family:Rubik,sans-serif}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.add[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.pc.sel{border-color:var(--acc)}
+.rec{background:var(--plum);color:#fff;border-radius:14px;padding:18px 20px}
+.rec span{font-size:13px;color:var(--acc);font-weight:700}
+.rec h3{font-size:26px;margin:4px 0 8px}
+.rec p{margin:0 0 8px;color:#e4d9ee;font-size:15px}
+.rec b{color:#fff}
+.cost{display:grid;gap:10px}
+.cr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px}
+.cr.on{border-color:var(--acc)}
+.cn b{display:block;font-size:15px}.cn small{color:var(--mute);font-size:13px}
+.cb{height:12px;background:var(--card);border-radius:6px;overflow:hidden}
+.cb i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.cv{font-family:Rubik,sans-serif;font-weight:700;direction:ltr}
+.cr p{grid-column:1/-1;margin:0;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.cr{grid-template-columns:minmax(0,1fr) auto}.cb{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="out" aria-labelledby="h-out">
+  <div class="bar"><h2 id="h-out">הפרומפטים שלך</h2><span class="acts"><button class="all" id="copyProj" type="button">העתק פרויקט מלא</button><button class="btn" id="copyAll" type="button">העתק לשונית</button></span></div>
+  <div class="score" aria-live="polite">
+    <div class="score-top"><span>ציון מוכנות לתוצאה מקצועית</span><strong id="scoreNum"></strong></div>
+    <div class="meter"><i id="scoreBar"></i></div>
+    <ul class="tips" id="tips"></ul>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="toolnote" id="toolnote"></div>
+  <div id="out"></div>
+</section>
+</main>
+
+<style>
+.how{background:var(--plum);color:#fff;padding:40px 0 44px}
+.how h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:22px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;counter-reset:s}
+.steps div{border-top:4px solid var(--acc);padding-top:12px}
+.steps h3{font-size:18px;margin-bottom:6px}
+.steps h3::before{counter-increment:s;content:counter(s) ". ";color:var(--acc)}
+.steps p{margin:0;color:#ddd1ea;font-size:15px}
+.fine{margin:26px 0 0;font-size:14px;color:#c9bcd8}
+</style>
+<section class="how">
+  <div class="wrap">
+    <h2>הדרך לתוצאה מקצועית</h2>
+    <div class="steps">
+      <div><h3>דף דמות</h3><p>בלי תמונת רפרנס, מתחילים מדף דמות אחד ומשתמשים בו כרפרנס לכל התמונות. זה מה שמונע "אדם אחר" בכל גיל.</p></div>
+      <div><h3>תמונות מפתח</h3><p>מייצרים תמונה לכל גיל, במודל תמונה שמקבל תמונת רפרנס. אותו רקע, אותה תאורה, אותה מסגרת.</p></div>
+      <div><h3>בודקים עקביות</h3><p>מניחים את התמונות אחת ליד השנייה. אם פנים "קופצות" בין גילאים, מייצרים מחדש רק את התמונה הבעייתית.</p></div>
+      <div><h3>וידאו מפריים לפריים</h3><p>בכלי הווידאו בוחרים פריים התחלה ופריים סיום, ומדביקים את פרומפט המעבר לכל זוג. כדאי 2–3 גרסאות ולבחור.</p></div>
+      <div><h3>עריכה וליטוש</h3><p>מחברים לפי "תוכנית העריכה", מוזיקה אחת, תיקון צבע אחיד והגדלת רזולוציה בסוף.</p></div>
+    </div>
+    <p class="fine">משתמשים בתמונות של אנשים אחרים רק ברשותם. תמונות ילדים: רק של הילדים שלכם או באישור ההורים.</p>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const BASE_AGES=[1,3,6,10,14,18,25,35,50,65,80];
+const OPT={
+ style:{real:['ריאליסטי קולנועי','photorealistic cinematic portrait, shot on 85mm lens, shallow depth of field, natural skin texture, 4K detail','cinematic photoreal'],
+  vintage:['וידאו ביתי לפי תקופה','authentic home-photo look that matches each era (film grain and warm tones for older decades, cleaner digital look for recent years), photorealistic','era-matched home-photo look'],
+  studio:['פורטרט סטודיו נקי','clean professional studio portrait photography, sharp focus, even skin tones, photorealistic','clean studio portrait'],
+  anim:['אנימציה תלת-ממדית','stylized 3D animated feature-film character style, soft subsurface skin, expressive eyes, high-quality render','stylized 3D animation'],
+  paint:['ציור שמן','painterly oil-portrait style with visible brush texture, rich warm palette','oil-painting style']},
+ bg:{studio:['רקע סטודיו אחיד','a plain seamless warm-grey studio backdrop','plain grey studio backdrop'],
+  home:['אותו סלון בבית','the same cozy family living room, slightly out of focus','same cozy living room'],
+  park:['אותו פארק בחוץ','the same sunny park with soft green trees, blurred','same sunny park'],
+  eras:['הרקע משתנה לפי תקופה','a softly blurred setting typical of each era, same composition','era-typical blurred setting']},
+ cam:{static:['סטטית מול הפנים','static camera, head-and-shoulders framing, subject centered and facing the lens','static, centered head-and-shoulders'],
+  push:['התקרבות איטית','very slow push-in toward the face, head-and-shoulders framing, centered','slow push-in, centered'],
+  orbit:['סיבוב איטי','slow gentle orbit around the subject, face stays in frame','slow orbit'],
+  walk:['הולך לכיוון המצלמה','tracking shot as the person walks slowly toward the camera, medium shot','walking toward camera']},
+ trans:{morph:['מורף חלק ורציף','The aging happens as one seamless, continuous morph: facial features, hair and skin change gradually and naturally, with no cuts or flashes.','seamless continuous morph'],
+  turn:['סיבוב ראש חושף','The person turns their head slightly away and back toward the camera; as the face returns, they are revealed at the older age. Smooth and natural, no cuts.','head-turn reveal'],
+  walk:['גדל תוך כדי הליכה','The person keeps walking toward the camera and grows older with every step, body height and proportions changing smoothly.','ages while walking'],
+  blink:['מצמוץ','The person blinks slowly; with each blink they appear slightly older, so the change feels gentle and continuous.','ages with each blink']},
+ light:{soft:['רכה וחמימה','soft warm key light from the front-left, gentle fill, no harsh shadows','soft warm light'],
+  golden:['שעת זהב','golden-hour sunlight with a warm rim light','golden hour'],
+  window:['אור חלון טבעי','natural window light from the side, soft and diffused','window light']},
+ mood:{smile:['חיוך רך','a soft, warm smile','soft smile'],neutral:['ניטרלי ורגוע','a calm, neutral expression','calm'],joy:['שמחה','a happy, joyful smile','joyful']},
+ grade:{natural:['טבעי','natural true-to-life color grade'],
+  film:['פילם חמים','warm analog film color grade with soft highlights and gentle grain'],
+  teal:['קולנועי (טורקיז-כתום)','cinematic teal-and-orange color grade, rich contrast'],
+  bw:['משחור-לבן לצבע','early ages in soft black-and-white that gradually gain full color as the person grows up'],
+  pastel:['פסטל רך','soft pastel color grade, airy and dreamy']},
+ open:{none:['בלי פתיחה',''],
+  photo:['תמונה מודפסת שמתעוררת','Opening shot: a printed childhood photo lying on a wooden table; the camera pushes in and the photo comes to life, becoming the first age of the video.'],
+  dark:['יציאה מחושך','Opening shot: the frame fades up from black to reveal the baby softly lit.'],
+  hands:['ידיים קטנות','Opening shot: close-up of tiny baby hands, then the camera tilts up to the face.']},
+ end:{none:['בלי סיום',''],
+  photo:['מחזיק תמונה של עצמו כתינוק','Final shot: the oldest version of the person holds up a printed baby photo of themselves, looks at it and smiles warmly.'],
+  look:['מבט אחרון למצלמה','Final shot: the oldest version of the person looks straight into the camera and gives a gentle, knowing nod.'],
+  light:['דהייה לאור לבן','Final shot: the oldest version of the person smiles as the frame slowly fades into soft white light.'],
+  mirror:['מראה','Final shot: the oldest version of the person looks into a mirror and sees their childhood reflection smiling back.']}
+};
+const TOOLS={
+ flow:['Google Flow · Veo 3.1 (מומלץ)','ב-Google Flow הכל במקום אחד: את תמונות המפתח מייצרים עם Nano Banana Pro (מעלים את תמונת הרפרנס), ואת המעברים עם Veo 3.1 במצב Frames to Video – פריים ראשון ופריים אחרון. Veo מייצר גם סאונד, ולכן נוספה שורת Audio. אפשר להתחיל בחינם עם הקרדיטים היומיים.'],
+ kling:['Kling 3.0 / 4.0','ב-Kling בחר Image to Video, העלה פריים התחלה ופריים סיום, והדבק את הפרומפט השלילי בשדה Negative Prompt. לטיוטות השתמש ב-720p בלי סאונד, זה הכי זול, ורק את הגרסה הסופית ייצר באיכות גבוהה.'],
+ runway:['Runway','ב-Runway העלה את תמונת הגיל הראשון כפריים ראשון ואת הבאה כפריים אחרון (Keyframes), ותן לפרומפט לתאר רק את התנועה והשינוי.'],
+ sora:['Sora','ב-Sora עדיף לעבוד עם תמונת פתיחה לכל מעבר, ולשמור על תיאור קצר וסיפורי. הפרומפט היחיד עם ציר זמן עובד בו טוב.'],
+ dreamina:['Dreamina (CapCut) · Seedance','ב-Dreamina: את תמונות המפתח מייצרים עם Nano Banana או Seedream (מעלים את תמונת הרפרנס). את המעברים מייצרים ב-AI Video עם Seedance 2.0: לוחצים על + ומוסיפים פריים ראשון ופריים אחרון. Seedance 2.5 יקר פי כמה, אז שמור אותו רק לגרסה הסופית. בסוף אפשר לערוך ישר ב-CapCut.'],
+ hailuo:['Hailuo · MiniMax H3','ב-Hailuo (מודל H3) השתמש במצב First & Last Frame. הוא מהזולים לשנייה, טוב לכמות גדולה. אם התוצאה מתעלמת מפרטים, עבור לרמת פירוט "קצר וממוקד".'],
+ generic:['כללי / כלי אחר','הפרומפטים כתובים בצורה שעובדת ברוב הכלים. בחר כלי שיש בו מצב פריים התחלה ופריים סיום, זה הכי חשוב למעברי גיל.']
+};
+const RATES=[
+ {k:'flow',n:'Google Flow · Veo 3.1',ps:0.06,plan:'חינם: 50 קרדיטים ביום · Plus ‎$4.99 · Pro ‎$19.99 לחודש',why:'תמונות (Nano Banana Pro) ווידאו עם פריים ראשון ואחרון באותו מקום, כולל סאונד, ויש מסלול חינמי.'},
+ {k:'dreamina',n:'Dreamina · Seedance 2.0',ps:0.05,plan:'חינם: קרדיטים יומיים · Basic ‎$15 לחודש (חודש ראשון ‎$0.29 במבצע)',why:'פריים ראשון ואחרון, תמונות ווידאו באותו מקום, ועריכה ישירה ב-CapCut. עם Seedance 2.5 המחיר קופץ לכ-‎$0.35 לשנייה.'},
+ {k:'hailuo',n:'Hailuo · MiniMax H3',ps:0.059,plan:'מנוי מ-‎$14.99 לחודש',why:'הכי זול לשנייה, תומך בפריים ראשון ואחרון. כדאי לבדוק עקביות פנים בטיוטה לפני שמייצרים הרבה.'},
+ {k:'kling',n:'Kling 3.0',ps:0.091,plan:'Standard ‎$10 לחודש (חודש ראשון ‎$6.99) · 660 קרדיטים',why:'חזק מאוד בתנועה אנושית ריאליסטית. קרדיטים לא עוברים לחודש הבא.'},
+ {k:'runway',n:'Runway Gen-4.5',ps:0.16,plan:'מ-‎$12–15 לחודש',why:'שליטה ועריכה מתקדמות, אבל היקר מביניהם לשנייה.'}
+];
+const DEF={ages:[1,6,14,25],style:'real',bg:'studio',cam:'static',trans:'morph',light:'soft',mood:'smile',open:'none',end:'none',ar:'9:16',sec:5,era:true,caps:false,tool:'flow',detail:'full',vars:'1',gender:'',birth:'',hair:'',eyes:'',face:'',skin:'',marks:'',ref:true,real:false,grade:'natural',fid:'max',refAge:'',extras:[],glasses:false,glAge:35,gen:{goal:'emotional',range:'adult',plat:'reels',len:'s30',budget:'free'},audio:'',tab:'frames'};
+const PRESETS=[
+ ['מתינוק לבוגר',{ages:[1,6,14,25],style:'real',bg:'studio',cam:'static',trans:'morph',light:'soft',mood:'smile',open:'none',end:'look',ar:'9:16',sec:5,era:true}],
+ ['מסע חיים מלא',{ages:[1,6,14,25,50,80],style:'real',bg:'studio',cam:'push',trans:'morph',light:'soft',mood:'smile',open:'hands',end:'photo',ar:'16:9',sec:6,era:true}],
+ ['אלבום משפחתי וינטג׳',{ages:[1,6,10,18,35],style:'vintage',bg:'eras',cam:'static',trans:'blink',light:'window',mood:'smile',open:'photo',end:'photo',ar:'9:16',sec:5,era:true,caps:true}],
+ ['ריל מהיר',{ages:[3,10,18,25],style:'real',bg:'park',cam:'walk',trans:'walk',light:'golden',mood:'joy',open:'none',end:'none',ar:'9:16',sec:4,era:true}],
+ ['מחווה ליום הולדת',{ages:[1,10,18,30,40],style:'real',bg:'home',cam:'push',trans:'morph',light:'golden',mood:'joy',open:'photo',end:'look',ar:'9:16',sec:5,era:true,caps:true}],
+ ['דמות מצוירת',{ages:[1,6,14,25],style:'anim',bg:'home',cam:'orbit',trans:'turn',light:'soft',mood:'joy',open:'none',end:'mirror',ar:'1:1',sec:5,era:true}]
+];
+const VAR_NOTES=['','Variation B: make the change slower at the start and smoother toward the end; keep the eyes and smile perfectly identical.','Variation C: let hair, clothing and face shape carry most of the change while the eyes, eyebrows and nose stay locked.'];
+const FIXES=[
+ ['הפנים הופכות לאדם אחר','Maintain strict facial identity throughout: same eye shape, eye color, eyebrow shape, nose, lips and facial proportions at every moment. Only age-related features change.','הוסף לסוף פרומפט המעבר, וודא שתמונות המפתח עצמן דומות זו לזו.'],
+ ['ריצוד והבהובים','Stable, smooth motion, consistent exposure and color, no flicker, no jitter, steady camera.','גם לקצר את המעבר ל-4–5 שניות עוזר מאוד.'],
+ ['הרקע או התאורה משתנים','The background, framing and lighting are locked and identical from the first frame to the last; only the person changes.','בדוק קודם שבתמונות המפתח עצמן הרקע זהה.'],
+ ['ההזדקנות קורית מהר מדי / קופצת','The aging progresses slowly and evenly across the entire clip, spread over every second, never in a sudden jump.','אם הפער בין הגילאים גדול, השתמש ב"השלם פערים".'],
+ ['שיניים, עיניים או ידיים מעוותות','Natural realistic teeth, symmetrical clear eyes, hands kept out of frame.','הוסף גם לפרומפט השלילי: deformed teeth, cross-eyed, extra fingers.'],
+ ['המצלמה זזה כשלא ביקשת','Locked-off static camera on a tripod, no zoom, no pan, no camera movement.','שימושי במיוחד ב-Kling וב-Hailuo.'],
+ ['נראה מלאכותי / "פלסטיק"','Natural skin texture with pores and fine detail, realistic imperfections, no airbrushed or waxy look.','עובד בסגנון ריאליסטי. באנימציה אין צורך.'],
+ ['הבגדים קופצים בבת אחת','Clothing gradually transitions in style and color in sync with the aging, never switching abruptly.','או בטל את "בגדים לפי תקופה" ותן בגדים ניטרליים קבועים.']
+];
+const SCENES=[
+ {id:'match',c:'מעבר',t:'מעבר דרך חפץ (Match cut)',d:'החפץ עובר מסך שלם מול המצלמה, ומאחוריו הדמות כבר מבוגרת.',p:'As the person lifts a toy (later a phone, later a book) in front of the lens, the object briefly fills the frame; when it lowers, the person is revealed at the next age in the same pose.'},
+ {id:'door',c:'מעבר',t:'הליכה דרך דלת',d:'הדמות עוברת דרך משקוף ויוצאת בגיל הבא.',p:'The person walks through the same doorway toward the camera; each time they step through the frame they emerge one life stage older, same hallway, same light.'},
+ {id:'mirror',c:'מעבר',t:'השתקפות במראה',d:'המצלמה עוברת מהדמות למראה, ובמראה כבר הגיל הבא.',p:'The camera drifts from the person to their reflection in a mirror; in the reflection they are already older, then the camera returns to them at that new age.'},
+ {id:'pillar',c:'מעבר',t:'ניגוב מאחורי עמוד',d:'המצלמה עוברת מאחורי עמוד או עץ, ובצד השני – גיל חדש.',p:'The camera tracks sideways past a foreground pillar that briefly wipes the frame; on the other side the person continues the same motion at an older age.'},
+ {id:'spin',c:'מעבר',t:'סיבוב על כיסא',d:'הדמות מסתובבת על כיסא מסתובב, ובכל סיבוב גדלה.',p:'The person spins playfully on a swivel chair; each time they turn to face the camera again, they are a few years older.'},
+ {id:'swing',c:'מעבר',t:'נדנדה',d:'בכל תנופה קדימה הדמות מבוגרת יותר.',p:'The person swings on a park swing toward the camera; with every forward swing they grow older, the swing and trees stay identical.'},
+ {id:'polaroid',c:'מעבר',t:'תמונת פולארויד מתהפכת',d:'יד מחזיקה פולארויד, התמונה מתהפכת ומתעוררת לגיל הבא.',p:'A hand holds a printed photo of the person; the photo flips over and the new side shows them at the next age, then the camera pushes into the photo and it comes to life.'},
+ {id:'wall',c:'סצנה',t:'קיר מדידת גובה',d:'הדמות עומדת ליד קיר עם סימוני גובה, וכל גיל מוסיף סימון.',p:'The person stands against a door frame with pencil height marks; a new mark with their age appears above their head at every stage while they grow taller.'},
+ {id:'cake',c:'סצנה',t:'עוגת יום הולדת',d:'בכל גיל הדמות מכבה נרות על עוגה, ומספר הנרות משתנה.',p:'In every age the person leans over a birthday cake and blows out candles; as the smoke clears they are at the next age with a new cake.'},
+ {id:'bag',c:'סצנה',t:'תיק לבית הספר',d:'אותו תיק על הגב בילדות, תיק סטודנט, תיק עבודה.',p:'The bag on the person’s shoulder evolves with them: a tiny backpack, a school bag, a student bag, then a work bag, always in the same color.'},
+ {id:'hold',end:1,c:'סצנה',t:'מחזיק את עצמו כתינוק',d:'בסוף הדמות המבוגרת מחזיקה תינוק שהוא… היא עצמה.',p:'In the final moment the adult version of the person gently holds their own baby self in their arms and smiles at them.'},
+ {id:'family',c:'סצנה',t:'ספה משפחתית',d:'אותה ספה בכל התקופות, והדמות גדלה עליה.',p:'The person sits on the same family sofa throughout; the sofa fabric slightly ages with the years while everything else in the room stays in place.'},
+ {id:'seasons',c:'סגנון',t:'עונות מתחלפות',d:'ברקע מתחלפות עונות בזמן ההתבגרות.',p:'Outside the window behind the person, the seasons cycle quickly (spring, summer, autumn, winter) as the years pass, while the person stays centered.'},
+ {id:'light',c:'סגנון',t:'קרני אור רכות',d:'אור זהוב שמתחזק לאורך המעבר.',p:'Soft golden light beams slowly grow stronger across the clip, giving the passage of time a warm, emotional glow.'},
+ {id:'grain',c:'סגנון',t:'גרעין פילם לפי עשור',d:'איכות הצילום משתנה מפילם ישן לדיגיטל חד.',p:'The image quality evolves with the decades: grainy faded film for early years, then VHS softness, then crisp modern digital at the end.'},
+ {id:'slowmo',c:'סגנון',t:'הילוך איטי בשיא',d:'רגע השינוי עצמו בהילוך איטי.',p:'The exact moment of change plays in gentle slow motion, then returns to normal speed.'}
+];
+const GEN={
+ goal:{emotional:['מחווה מרגשת',{mood:'smile',trans:'morph',open:'hands',end:'photo',style:'real',light:'soft',cam:'push',bg:'studio',extras:['light','hold']}],
+  nostalgic:['נוסטלגיה משפחתית',{mood:'smile',trans:'blink',open:'photo',end:'photo',style:'vintage',light:'window',cam:'static',bg:'eras',caps:true,extras:['polaroid','grain','wall']}],
+  viral:['ויראלי לרשתות',{mood:'joy',trans:'walk',open:'none',end:'look',style:'real',light:'golden',cam:'walk',bg:'park',extras:['match','door']}],
+  cinematic:['קולנועי',{mood:'neutral',trans:'morph',open:'dark',end:'light',style:'real',light:'golden',cam:'push',bg:'home',extras:['seasons','slowmo']}],
+  funny:['כיפי וקליל',{mood:'joy',trans:'turn',open:'none',end:'mirror',style:'real',light:'soft',cam:'static',bg:'home',extras:['spin','cake']}]},
+ range:{child:['ילדות בלבד (1–10)',[1,3,6,10]],adult:['עד בגרות (1–25)',[1,6,14,18,25]],ref:['עד הגיל שבתמונה',null],life:['כל החיים (1–80)',[1,6,14,25,50,80]]},
+ plat:{reels:['ריילס / טיקטוק','9:16'],youtube:['יוטיוב','16:9'],feed:['פיד','1:1']},
+ len:{s15:['כ-15 שניות',15],s30:['כ-30 שניות',30],s60:['כ-60 שניות',60]},
+ budget:{free:['חינם',{tool:'flow',vars:'1'}],low:['זול (עד ‎$15)',{tool:'dreamina',vars:'2'}],pro:['איכות מקסימלית',{tool:'flow',vars:'3'}]}
+};
+let S=JSON.parse(JSON.stringify(DEF));
+let MINE=[];try{MINE=JSON.parse(localStorage.getItem('ageStudioMine')||'[]')||[]}catch(e){MINE=[]}
+
+function fill(id,obj){$(id).innerHTML=Object.entries(obj).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}
+['style','bg','cam','trans','light','mood','open','end','grade'].forEach(k=>fill(k,OPT[k]));
+fill('tool',TOOLS);
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="chip preset" data-p="${i}">${p[0]}</button>`).join('');
+const TABS=[['gen','מחולל לפי קריטריונים'],['frames','פריימים + מעברים'],['single','פרומפט יחיד'],['neg','פרומפט שלילי'],['edit','תוכנית עריכה'],['cost','כלי ועלות'],['lib','ספריית סצנות'],['fix','פתרון בעיות'],['check','צ׳קליסט']];
+$('tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" class="tab" role="tab" data-t="${k}">${l}</button>`).join('');
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ageLbl=a=>a<=1?'תינוק':'גיל '+a;
+const ages=()=>[...new Set(S.ages)].sort((a,b)=>a-b);
+const short=()=>S.detail==='short';
+const o=(k,i)=>OPT[k][S[k]][i];
+
+function who(a){return who0(a).replace(/^an? (\d+)/,(m,n)=>(/^(8|11|18)/.test(n)&&!/^(8\d\d|1[18]\d)/.test(n)?'an ':'a ')+n)}
+function who0(a){
+ const g=S.gender;
+ if(a<=1)return g==='m'?'a 1-year-old baby boy':g==='f'?'a 1-year-old baby girl':'a 1-year-old baby';
+ if(a<=3)return `a ${a}-year-old toddler${g==='m'?' boy':g==='f'?' girl':''}`;
+ if(a<13)return `a ${a}-year-old ${g==='m'?'boy':g==='f'?'girl':'child'}`;
+ if(a<18)return `a ${a}-year-old ${g==='m'?'teenage boy':g==='f'?'teenage girl':'teenager'}`;
+ if(a<60)return `a ${a}-year-old ${g==='m'?'man':g==='f'?'woman':'adult'}`;
+ return `a ${a}-year-old elderly ${g==='m'?'man':g==='f'?'woman':'person'}`;
+}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function cues(a){
+ let c;
+ if(a<=1)c='round chubby cheeks, soft fine baby hair, large curious eyes';
+ else if(a<=3)c='soft rounded face, short baby-fine hair, small nose';
+ else if(a<=6)c='childlike round face, missing a front baby tooth when smiling';
+ else if(a<=10)c='slimmer child face, longer hair, adult front teeth coming in';
+ else if(a<=14)c='early-teen face, slightly longer jaw';
+ else if(a<=18)c='young-adult face, defined cheekbones, smooth skin';
+ else if(a<=25)c='mature adult facial structure, defined jawline';
+ else if(a<=35)c='faint smile lines, fully mature features';
+ else if(a<=50)c='light crow\'s feet, first grey strands at the temples';
+ else if(a<=65)c='mostly grey hair, visible wrinkles and smile lines';
+ else c='white hair, deep gentle wrinkles, thinner skin, kind eyes';
+ if(S.glasses&&a>=+S.glAge)c+=', wearing the same style of glasses';
+ return c;
+}
+function hairAt(a){
+ if(!S.hair)return '';
+ if(a>=65)return 'hair has turned grey-white';
+ if(a>=50)return `${S.hair} hair with grey strands`;
+ return `${S.hair} hair`;
+}
+function yearAt(a){const y=parseInt(S.birth,10);return y&&y>=1900?Math.min(y+a,2026):0}
+function eraAt(a){
+ if(!S.era)return 'simple timeless neutral-colored clothing';
+ const yr=yearAt(a);
+ if(!yr)return 'age-appropriate clothing and hairstyle';
+ return `clothing and hairstyle typical of the ${Math.floor(yr/10)*10}s (year ${yr})`;
+}
+function dna(){
+ const p=[S.skin&&`${S.skin}`,S.face,S.eyes&&`${S.eyes} eyes`,S.marks].filter(Boolean);
+ return p.join(', ');
+}
+function refNear(){const ra=parseInt(S.refAge,10);if(!S.ref||!ra)return null;const A=ages();return A.reduce((b,a)=>Math.abs(a-ra)<Math.abs(b-ra)?a:b,A[0])}
+function fidLine(a){
+ if(!S.ref)return '';
+ const ra=parseInt(S.refAge,10);
+ let t;
+ if(S.fid==='max')t='FACE LOCK: the face must stay faithful to the attached reference photo — same bone structure, eye shape and spacing, eyebrow shape, nose, lips, ears, skin tone, and every unique mark or asymmetry. Change only what natural aging changes (skin texture, wrinkles, hair, face fullness, proportions of a growing child). Do not beautify, idealize, slim, smooth or alter ethnicity or features.';
+ else if(S.fid==='high')t='Use the attached reference photo: keep the same face identity, eye shape, nose, lips and facial proportions. The person must be clearly recognizable as the one in the photo at every age.';
+ else t='Use the attached reference photo: keep the same face identity, eye shape, nose and facial proportions.';
+ if(ra)t+=` The reference photo shows this person at age ${ra}.`;
+ if(a!=null&&a===refNear())t+=' This age matches the reference photo: reproduce the face exactly as it appears in the photo.';
+ return t;
+}
+function idLine(a){
+ const d=dna();
+ return [(S.ref?fidLine(a):(S.tab==='frames'?'Use the character sheet as the identity reference.':'')),
+  d?`Identity details that stay the same at every age: ${d}.`:''].filter(Boolean).join(' ');
+}
+function extrasText(last=true){
+ const X=SCENES.filter(s=>S.extras.includes(s.id)&&(!s.end||last));
+ return X.length?'Special elements: '+X.map(s=>s.p).join(' '):'';
+}
+const ARword={'9:16':'vertical 9:16','16:9':'horizontal 16:9','1:1':'square 1:1'};
+const RES={'9:16':'1080×1920','16:9':'1920×1080','1:1':'1080×1080'};
+
+function sheetPrompt(){
+ const A=ages();const mid=A[Math.floor(A.length/2)];
+ return [`Character reference sheet, ${o('style',1)}.`,
+  `One person shown as ${who(mid)}: front view, three-quarter view and side profile, plus a close-up of the face, all on a plain light-grey background.`,
+  dna()?`Defining features: ${dna()}${S.hair?', '+S.hair+' hair':''}.`:(S.hair?`Defining features: ${S.hair} hair.`:'Give the face clear, memorable features (distinct eye shape, eyebrows and nose).'),
+  'Neutral even lighting, consistent proportions in every view, no text, no watermark.'].join('\n');
+}
+function gradeAt(a){
+ if(S.grade!=='bw')return o('grade',1);
+ const A=ages(),i=A.indexOf(a),f=A.length>1?i/(A.length-1):1;
+ return f<0.34?'soft black-and-white':f<0.67?'muted, partially desaturated vintage color':'full natural color';
+}
+function restorePrompt(a){
+ return [`Restore and prepare this real photo of the person at age ${a<=1?'1':a} for an aging video series.`,
+  'Remove scratches, dust, creases, blur, noise and color cast.'+(S.grade==='bw'?'':' If the photo is black-and-white, colorize it naturally.'),
+  'Keep the face 100% identical to the original photo: do not change, beautify, smooth or redraw any facial feature, expression or proportion.',
+  `Recompose to a head-and-shoulders, centered, eyes at the upper third, ${ARword[S.ar]} frame. Extend the image if needed.`,
+  `Replace the background with ${o('bg',1)} and match the lighting to ${o('light',1)}, color: ${gradeAt(a)}, so every photo in the series looks consistent.`,
+  'Photorealistic, high resolution, no text, no watermark.'].join('\n');
+}
+function musicPrompt(){
+ const m={smile:'emotional, tender and hopeful',neutral:'calm, reflective, cinematic',joy:'uplifting, warm and playful'}[S.mood];
+ const t=(ages().length-1)*S.sec+(S.open!=='none'?4:0)+(S.end!=='none'?4:0);
+ return `Instrumental, ${m}. Soft solo piano intro, strings slowly join, gentle build to an emotional peak around ${Math.round(t*0.75)} seconds, soft resolve at the end. ${t} seconds long, no vocals, ${S.style==='vintage'?'slightly vintage warm recording texture':'clean modern mix'}.`;
+}
+function postText(){
+ const A=ages(),first=A[0]<=1?'תינוק':'גיל '+A[0],last=A.at(-1);
+ return [`הוק לשתי השניות הראשונות: "ככה גדלתי – מ${first} עד גיל ${last}"`,'',
+  `כיתוב לפוסט: ${last-(A[0]<=1?0:A[0])} שנים בסרטון אחד ❤️ איזה גיל הכי מפתיע אתכם?`,'',
+  'האשטגים: #מעברגיל #גדלתי #AIvideo #agingvideo #throwback #familymemories'].join('\n');
+}
+function projectText(){
+ const A=ages(),L=[`פרויקט מעבר גיל · ${A.join(' → ')} · ${TOOLS[S.tool][0]}`,''];
+ if(S.real)A.forEach(a=>L.push(`== שחזור תמונה · גיל ${a} ==`,restorePrompt(a),''));
+ else{if(!S.ref)L.push('== דף דמות ==',sheetPrompt(),'');A.forEach(a=>L.push(`== תמונת מפתח · גיל ${a} ==`,framePrompt(a),''))}
+ if(S.open!=='none')L.push('== פתיחה ==',bookend('open'),'');
+ for(let i=0;i<A.length-1;i++)L.push(`== מעבר ${A[i]} → ${A[i+1]} ==`,transPrompt(A[i],A[i+1],0),'');
+ if(S.end!=='none')L.push('== סיום ==',bookend('end'),'');
+ L.push('== פרומפט שלילי ==',negText(),'','== מוזיקה ==',musicPrompt(),'','== פוסט ==',postText());
+ return L.join('\n');
+}
+function framePrompt(a){
+ const id=idLine(a);
+ if(short())return `${cap(who(a))}, ${o('style',2)}. ${cues(a)}${hairAt(a)?', '+hairAt(a):''}. ${idLine(a)} Head-and-shoulders, centered, ${o('mood',2)}, ${o('bg',2)}, ${o('light',2)}. ${ARword[S.ar]}, no text.`;
+ return [`${o('style',1)} of ${who(a)}.`,
+  id,
+  `Age look: ${cues(a)}${hairAt(a)?', '+hairAt(a):''}. Wearing ${eraAt(a)}.`,
+  `Expression: ${o('mood',1)}. Framing: head-and-shoulders, centered, eyes at the upper third, facing the camera.`,
+  `Background: ${o('bg',1)}. Lighting: ${o('light',1)}. Color: ${gradeAt(a)}.`,
+  `Keep the exact same framing, background and lighting as the other ages in this series. ${ARword[S.ar]} image, no text, no watermark.`
+ ].filter(Boolean).join('\n');
+}
+function toolTail(a,b,L){
+ if(S.tool==='flow')L.push(`Audio: ${S.audio||'soft emotional piano, gentle ambience, no dialogue'}.`);
+ if(b!=null&&(S.tool==='runway'||S.tool==='kling'||S.tool==='hailuo'||S.tool==='dreamina'||S.tool==='flow'))L.push(`First frame = the age ${a} keyframe, last frame = the age ${b} keyframe.`);
+}
+function transPrompt(a,b,v){
+ let L;
+ if(short())L=[`${cap(who(a))} smoothly ages into ${who(b)}, same person, ${o('trans',2)}. ${o('style',2)}, ${o('cam',2)}, ${o('bg',2)}, ${o('light',2)}. ${S.sec}s, one shot, no cuts. ${S.ref&&S.fid==='max'?'Face stays faithful to the reference photo; only natural aging changes. ':''}${extrasText(b===ages().at(-1))}`];
+ else L=[`${o('style',1)}.`,
+  `${cap(who(a))} gradually grows into ${who(b)} — clearly the same person.`,
+  o('trans',1),
+  `From: ${cues(a)}. To: ${cues(b)}${hairAt(b)?', '+hairAt(b):''}; clothing shifts to ${eraAt(b)}.`,
+  idLine(b),
+  extrasText(b===ages().at(-1)),
+  `Camera: ${o('cam',1)}. Background: ${o('bg',1)}, kept consistent. Lighting: ${o('light',1)}. Color: ${o('grade',1)}.`,
+  `Duration about ${S.sec} seconds, one continuous shot, ${ARword[S.ar]}.`];
+ if(VAR_NOTES[v])L.push(VAR_NOTES[v]);
+ toolTail(a,b,L);
+ return L.filter(Boolean).join('\n');
+}
+function bookend(kind){
+ const A=ages();const a=kind==='open'?A[0]:A[A.length-1];
+ const L=[`${o('style',1)}.`,OPT[kind][S[kind]][1],`The person is ${who(a)}. ${idLine()}`,`Background: ${o('bg',1)}. Lighting: ${o('light',1)}. About 4 seconds, ${ARword[S.ar]}, no text.`];
+ toolTail(a,null,L);
+ return L.filter(Boolean).join('\n');
+}
+function singlePrompt(){
+ const A=ages();const per=S.sec;let t=0;const beats=[];
+ if(S.open!=='none'){beats.push(`0–3s: ${OPT.open[S.open][1].replace('Opening shot: ','')}`);t=3}
+ A.forEach(a=>{beats.push(`${t}–${t+per}s: ${who(a)} — ${cues(a)}, ${eraAt(a)}.`);t+=per});
+ if(S.end!=='none'){beats.push(`${t}–${t+4}s: ${OPT.end[S.end][1].replace('Final shot: ','')}`);t+=4}
+ const L=[`${o('style',1)}. One continuous shot of a single person aging from ${who(A[0]).replace(/^an? /,'')} to ${who(A[A.length-1]).replace(/^an? /,'')}.`,
+  fidLine(null),
+  extrasText(),
+  dna()?`Identity details that stay the same at every age: ${dna()}.`:'',
+  `Timeline:\n${beats.join('\n')}`,
+  o('trans',1),
+  `Expression: ${o('mood',1)}. Camera: ${o('cam',1)}. Background: ${o('bg',1)}, never changes. Lighting: ${o('light',1)}. Color: ${o('grade',1)}.`,
+  `Total length about ${t} seconds, ${ARword[S.ar]}, no cuts, no text.`];
+ if(S.tool==='flow')L.push(`Audio: ${S.audio||'soft emotional piano swelling slowly, no dialogue'}.`);
+ return L.filter(Boolean).join('\n');
+}
+const NEG='identity change, different person, face distortion, warped features, melting face, flickering, jitter, sudden cuts, flash transitions, extra people, extra limbs, deformed hands, deformed teeth, cross-eyed, background changing, lighting changing, camera shake, blurry, low resolution, plastic skin, text, captions, watermark, logo';
+
+function card(title,sub,txt,why){
+ return `<div class="pc"><div class="pc-h"><h3>${esc(title)} <small>${esc(sub)}</small></h3><button type="button" class="copy">העתק</button></div><pre>${esc(txt)}</pre>${why?`<p class="why">${esc(why)}</p>`:''}</div>`;
+}
+
+function negText(){return NEG+(S.ref&&S.fid!=='normal'?', beautified face, idealized features, altered ethnicity, different nose, different eye shape, face swap':'')}
+function quality(){
+ const A=ages();const gaps=A.slice(1).map((a,i)=>a-A[i]);const mg=Math.max(0,...gaps);
+ const segs=A.length-1+(S.open!=='none'?1:0)+(S.end!=='none'?1:0);
+ const total=(A.length-1)*S.sec+(S.open!=='none'?4:0)+(S.end!=='none'?4:0);
+ const T=[
+  [A.length>=3,'יש לפחות 3 גילאים','הוסף לפחות 3 גילאים כדי שהמעבר ירגיש כמו מסע'],
+  [A.length<=7,'מספר גילאים סביר','יותר מ-7 גילאים מאריך מאוד את העבודה, שקול לצמצם'],
+  [mg<=20,'אין קפיצות גדולות בין גילאים',`יש קפיצה של ${mg} שנים. לחץ "השלם פערים" למעבר חלק יותר`],
+  [S.ref||S.real||dna().length>8,'זהות הדמות מוגדרת','סמן תמונת רפרנס או מלא סימנים מזהים, אחרת הפנים עלולות להשתנות'],
+  [!(S.era&&!yearAt(1))||S.style==='anim','הבגדים לפי תקופה מכוילים','הזן שנת לידה כדי שהבגדים יתאימו לעשור הנכון'],
+  [S.tool!=='generic','נבחר כלי וידאו עם פריים ראשון ואחרון','בחר כלי וידאו כדי לקבל הוראות והתאמות ספציפיות'],
+  [total>=10&&total<=75,`אורך כולל ${total} שניות`,`אורך כולל ${total} שניות. לרשתות חברתיות 15–60 שניות עובד הכי טוב`],
+  [+S.vars>=2,'כמה גרסאות לכל מעבר','בחר 2 גרסאות לכל מעבר, כך תוכל לבחור את הטובה'],
+  [!S.ref||S.fid==='max','נאמנות פנים מקסימלית','יש לך תמונת רפרנס: הגדר נאמנות לפנים "מקסימלית" כדי שהפנים לא ישתנו'],
+  [!S.ref||!!S.refAge,'גיל התמונה המקורית מוגדר','הזן בן כמה האדם בתמונה, כך הגיל הזה ישוחזר בדיוק כמו בתמונה'],
+  [!(S.cam==='orbit'&&S.trans==='morph'),'מצלמה ומעבר מתאימים','סיבוב מצלמה עם מורף נוטה לעוות פנים. עדיף מצלמה סטטית או התקרבות']
+ ];
+ const ok=T.filter(t=>t[0]).length;const pct=Math.round(ok/T.length*100);
+ $('scoreNum').textContent=pct+'%';$('scoreBar').style.width=pct+'%';
+ $('tips').innerHTML=T.sort((a,b)=>a[0]-b[0]).map(t=>`<li class="${t[0]?'y':'n'}">${esc(t[0]?t[1]:t[2])}</li>`).join('');
+ return {segs,total};
+}
+
+function editPlan(){
+ const A=ages();const items=[];
+ if(S.open!=='none')items.push({n:'פתיחה',d:4,x:1,cap:''});
+ for(let i=0;i<A.length-1;i++){const y=yearAt(A[i+1]);items.push({n:`${A[i]<=1?'תינוק':A[i]}→${A[i+1]}`,d:S.sec,cap:`${ageLbl(A[i+1])}${y?' · '+y:''}`})}
+ if(S.end!=='none')items.push({n:'סיום',d:4,x:1,cap:''});
+ const total=items.reduce((s,i)=>s+i.d,0);let t=0;
+ const fmt=s=>`0:${String(Math.round(s)).padStart(2,'0')}`.replace(/^0:(\d\d\d)/,'$1');
+ const rows=items.map((it,i)=>{const r=`<tr><td>${i+1}</td><td>${esc(it.n)}</td><td dir="ltr">${fmt(t)}–${fmt(t+it.d)}</td><td>${S.caps&&it.cap?esc(it.cap):'—'}</td></tr>`;t+=it.d;return r}).join('');
+ const music={smile:'פסנתר רגשי רך, מתגבר לקראת הסוף',neutral:'אמביינט עדין עם מיתרים',joy:'אקוסטי אופטימי, קצב בינוני'}[S.mood];
+ return `<div class="tl">${items.map(it=>`<div class="${it.x?'x':''}" style="flex:${it.d}">${esc(it.n)}</div>`).join('')}</div>
+ <div class="tlx"><span>0:00</span><span>${fmt(total)}</span></div>
+ <div class="kv"><div>אורך כולל<b>${total} שניות</b></div><div>קליפים לייצר<b>${items.length}${+S.vars>1?' × '+S.vars:''}</b></div><div>ייצוא<b dir="ltr">${RES[S.ar]} · 30fps</b></div><div>מוזיקה<b style="font-size:15px">${music}</b></div></div>
+ <table class="stack"><thead><tr><th>#</th><th>קליפ</th><th>זמן</th><th>כיתוב</th></tr></thead><tbody>${rows}</tbody></table>
+ <h3 class="sec-h">שלבי העריכה</h3>
+ <ol class="checklist">
+  <li>ייבא את כל הקליפים לפי הסדר בטבלה, ברזולוציה <span dir="ltr">${RES[S.ar]}</span>.</li>
+  <li>חתוך 2–3 פריימים מתחילת ומסוף כל קליפ, שם בדרך כלל יש "קפיצה".</li>
+  <li>בין קליפים: מעבר Cross Dissolve קצר של 0.2–0.3 שניות, כך שהתפר לא מורגש.</li>
+  <li>אם קליפ מרגיש מהיר מדי, האט אותו ל-80–90% עם Optical Flow / Smooth slow-mo.</li>
+  ${S.caps?'<li>כיתובים: פונט נקי, בפינה התחתונה, הופעה רכה בתחילת כל קליפ ולמשך 1.5 שניות.</li>':''}
+  <li>מוזיקה: ${music}. סנכרן את רגע השיא של המוזיקה עם הגיל המבוגר ביותר.</li>
+  <li>תיקון צבע אחיד על כל הסרטון (Adjustment layer אחד), ואז הגדלת רזולוציה אם צריך.</li>
+ </ol>
+ <h3 class="sec-h">מוזיקה ופרסום</h3>${card('פרומפט מוזיקה','ל-Suno, Udio או מחולל מוזיקה אחר',musicPrompt())}${card('הוק, כיתוב והאשטגים','לפרסום ברשתות',postText())}`;
+}
+
+function costTab(){
+ const A=ages();const V=+S.vars;
+ const clips=(A.length-1)*V+((S.open!=='none')+(S.end!=='none'))*V;
+ const secs=(A.length-1)*S.sec*V+((S.open!=='none')+(S.end!=='none'))*4*V;
+ const imgs=A.length+(S.ref?0:1);
+ const R=RATES.map(r=>({...r,min:secs*r.ps,real:secs*r.ps*1.5})).sort((a,b)=>a.min-b.min);
+ const mx=Math.max(...R.map(r=>r.real));
+ const $f=n=>'$'+n.toFixed(2);
+ return `<div class="rec"><span>ההמלצה שלי</span><h3>Google Flow · Veo 3.1</h3>
+ <p>הכי הרבה תמורה לכסף לסוג הסרטון הזה: באותו מקום מייצרים את תמונות המפתח עם Nano Banana Pro ואת המעברים עם Veo 3.1 במצב פריים ראשון ופריים אחרון, כולל סאונד. מתחילים בחינם עם 50 קרדיטים ביום, ועוברים ל-Plus ב-‎$4.99 או ל-Pro ב-‎$19.99 רק כשצריך יותר.</p>
+ <p><b>עורך ב-CapCut?</b> Dreamina עם Seedance 2.0 משתלם באותה מידה, ונשאר באותה משפחת כלים. רק אל תעבור ל-Seedance 2.5 בטיוטות.</p>
+ <p><b>חלופה לכמות גדולה:</b> Kling ב-‎$10 לחודש או Hailuo – זולים לשנייה וטובים בתנועה, ואת התמונות עדיין כדאי לייצר ב-Nano Banana בחינם.</p></div>
+ <div class="kv"><div>תמונות מפתח<b>${imgs}</b></div><div>קליפים לייצר<b>${clips}</b></div><div>שניות וידאו<b>${secs}</b></div></div>
+ <h3 class="sec-h">הערכת עלות לפרויקט הזה</h3>
+ <p class="hint" style="margin-top:-4px">מחושב לפי ההגדרות שלך. "ריאלי" כולל ניסיונות חוזרים (×1.5). מחירים משוערים לפי שנייה במנוי, נבדקו בדצמבר 2026 ומשתנים לעיתים קרובות.</p>
+ <div class="cost">${R.map(r=>`<div class="cr${r.k===S.tool?' on':''}"><div class="cn"><b>${esc(r.n)}</b><small>${esc(r.plan)}</small></div><div class="cb"><i style="width:${Math.max(4,r.real/mx*100)}%"></i></div><div class="cv">${$f(r.min)}–${$f(r.real)}</div><p>${esc(r.why)}</p></div>`).join('')}</div>
+ <h3 class="sec-h">איך לחסוך</h3>
+ <ol class="checklist">
+  <li>תמונות המפתח זולות מאוד או חינמיות. השקע בהן ניסיונות עד שהן מושלמות, וכך תחסוך בווידאו היקר.</li>
+  <li>טיוטה ב-720p ובלי סאונד, ורק את המעבר שנבחר ייצר מחדש באיכות גבוהה.</li>
+  <li>מעברים של 4–5 שניות זולים יותר וגם יוצאים חלקים יותר.</li>
+  <li>הסאונד מתווסף בעריכה, אין צורך לשלם עליו בכל קליפ.</li>
+  <li>בקרדיטים חודשיים: תכנן את הפרויקט לפני שהקרדיטים פגים בסוף החודש.</li>
+ </ol>`;
+}
+function libTab(){
+ const cats=['מעבר','סצנה','סגנון'];
+ return '<p class="hint" style="margin:0 0 12px">לחץ "הוסף" כדי שהקטע ייכנס אוטומטית לכל פרומפטי המעברים ולפרומפט היחיד, או העתק אותו ידנית. מומלץ 1–2 קטעים, לא יותר.</p>'+cats.map(c=>`<h3 class="sec-h">${c==='מעבר'?'מעברים מיוחדים':c==='סצנה'?'סצנות':'תוספות סגנון'}</h3>`+SCENES.filter(s=>s.c===c).map(s=>{const on=S.extras.includes(s.id);return `<div class="pc${on?' sel':''}"><div class="pc-h"><h3>${esc(s.t)} <small>${esc(s.d)}</small></h3><div class="acts"><button type="button" class="copy add" data-x="${s.id}" aria-pressed="${on}">${on?'נוסף ✓':'הוסף'}</button><button type="button" class="copy">העתק</button></div></div><pre>${esc(s.p)}</pre></div>`}).join('')).join('');
+}
+function genTab(){
+ const G=S.gen;
+ const sel=(k,l)=>`<label>${l}<select data-g="${k}">${Object.entries(GEN[k]).map(([v,x])=>`<option value="${v}"${G[k]===v?' selected':''}>${x[0]}</option>`).join('')}</select></label>`;
+ return `<div class="panel"><p style="margin:0 0 12px">בחר מה אתה רוצה להשיג, והמחולל יבנה את כל ההגדרות: גילאים, סגנון, מעבר, פתיחה וסיום, סצנות מיוחדות, אורך וכלי. אחרי זה אפשר לשנות כל פרט בצד.</p>
+ <div class="grid2">${sel('goal','מטרה')}${sel('range','טווח גילאים')}${sel('plat','פלטפורמה')}${sel('len','אורך הסרטון')}${sel('budget','תקציב')}</div>
+ <button type="button" class="all" id="genGo" style="margin-top:14px;width:100%">צור הגדרות ופרומפטים</button></div>
+ ${G.done?`<h3 class="sec-h">מה נבחר ולמה</h3><ul class="checklist">${G.done.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button type="button" class="all" data-t="frames" style="margin-top:10px">לפרומפטים המוכנים ←</button>`:''}`;
+}
+function runGen(){
+ const G=S.gen;const g=GEN.goal[G.goal][1];
+ Object.assign(S,JSON.parse(JSON.stringify(g)));
+ let A=GEN.range[G.range][1];
+ const ra=parseInt(S.refAge,10);
+ if(!A){const top=ra||25;A=[1,6,14,18,25,35,50,65,80].filter(a=>a<top);const k=Math.min(4,A.length);A=[...Array.from({length:k},(_,i)=>A[Math.round(i*(A.length-1)/Math.max(1,k-1))]),top];A=[...new Set(A)]}
+ const len=GEN.len[G.len][1];
+ const bk=(S.open!=='none'?4:0)+(S.end!=='none'?4:0);
+ while(A.length>3&&(len-bk)/(A.length-1)<3)A=A.filter((a,i)=>i===0||i===A.length-1||i%2===0);
+ S.ages=A;
+ S.sec=Math.max(3,Math.min(10,Math.round((len-bk)/Math.max(1,A.length-1))));
+ S.ar=GEN.plat[G.plat][1];
+ Object.assign(S,GEN.budget[G.budget][1]);
+ if(S.ref)S.fid='max';
+ S.detail=S.tool==='hailuo'?'short':'full';
+ const tot=(A.length-1)*S.sec+bk;
+ G.done=[`סגנון "${OPT.style[S.style][0]}" עם מעבר "${OPT.trans[S.trans][0]}" – מתאים למטרה "${GEN.goal[G.goal][0]}".`,
+  `גילאים: ${A.map(a=>a<=1?'תינוק':a).join(', ')} – ${A.length-1} מעברים של ${S.sec} שניות, סה״כ כ-${tot} שניות.`,
+  `פתיחה: ${OPT.open[S.open][0]} · סיום: ${OPT.end[S.end][0]}.`,
+  `סצנות מיוחדות שנוספו: ${SCENES.filter(s=>S.extras.includes(s.id)).map(s=>s.t).join(', ')||'אין'}.`,
+  `${ARword[S.ar]} ל${GEN.plat[G.plat][0]}, כלי: ${TOOLS[S.tool][0]}, ${S.vars} ${S.vars==='1'?'גרסה':'גרסאות'} לכל מעבר.`,
+  S.ref?'נאמנות לפנים הוגדרה למקסימלית, כדי שהדמות תישאר כמו בתמונה.':'אין תמונת רפרנס – כדאי להתחיל מדף הדמות כדי לשמור על עקביות.'];
+ syncForm();
+}
+function render(){
+ const A=ages();
+ $('strip').innerHTML=A.map(a=>{const s=Math.round(18+Math.min(a,25)*1.4);return `<div><i style="width:${s}px;height:${Math.round(s*1.15)}px"></i><span>${ageLbl(a)}</span><b></b></div>`}).join('');
+ const all=[...new Set([...BASE_AGES,...S.ages])].sort((a,b)=>a-b);
+ $('ages').innerHTML=all.map(a=>`<button type="button" class="chip" data-a="${a}" aria-pressed="${S.ages.includes(a)}">${a<=1?'תינוק':a}</button>`).join('');
+ $('mine').innerHTML=MINE.map((m,i)=>`<button type="button" class="chip mine" data-m="${i}">${esc(m.name)}</button><button type="button" class="chip mine" data-del="${i}" aria-label="מחק ${esc(m.name)}">✕</button>`).join('');
+ document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
+ $('toolnote').textContent=TOOLS[S.tool][1];
+ $('secv').textContent=S.sec;
+ $('glAgeL').style.display=S.glasses?'':'none';
+ $('fidBox').style.display=$('fidHint').style.display=S.ref?'':'none';
+ quality();
+ let h='';
+ if(A.length<2&&S.tab!=='gen'&&S.tab!=='lib'){h='<p>בחר לפחות שני גילאים.</p>'}
+ else if(S.tab==='frames'){
+  if(!S.ref&&!S.real){h+='<h3 class="sec-h" style="margin-top:4px">שלב 0 · דף דמות</h3>'+card('דף דמות','מייצרים פעם אחת ומעלים כרפרנס לכל התמונות',sheetPrompt(),'אין לך תמונת רפרנס, לכן זה הצעד שהכי משפר עקביות.')}
+  h+=`<h3 class="sec-h"${S.ref?' style="margin-top:4px"':''}>שלב 1 · תמונות מפתח</h3><p class="hint" style="margin:-4px 0 10px">איפה: Nano Banana Pro ב-Google Flow או באפליקציית Gemini (יש מסלול חינמי). העלה את תמונת הרפרנס${S.ref?'':' / דף הדמות'} עם כל פרומפט.${S.ref?' לנאמנות מקסימלית: העלה תמיד את התמונה המקורית, לא תמונה שנוצרה בשלב קודם, ובדוק כל תמונה מול המקור לפני שממשיכים לווידאו.':''}</p>`;
+  h+=S.real?A.map(a=>card('שחזור ויישור: '+ageLbl(a),'מעלים את התמונה האמיתית מהגיל הזה',restorePrompt(a))).join(''):A.map(a=>card('תמונה: '+ageLbl(a),'למודל תמונה',framePrompt(a))).join('');
+  h+='<h3 class="sec-h">שלב 2 · קליפים בווידאו</h3>';
+  if(S.open!=='none')h+=card('פתיחה','כ-4 שניות',bookend('open'));
+  for(let i=0;i<A.length-1;i++)for(let v=0;v<+S.vars;v++)h+=card(`מעבר ${i+1}: ${A[i]<=1?'תינוק':A[i]} ← ${A[i+1]}`,(+S.vars>1?`גרסה ${'ABC'[v]} · `:'')+`${S.sec} שניות`,transPrompt(A[i],A[i+1],v));
+  if(S.end!=='none')h+=card('סיום','כ-4 שניות',bookend('end'));
+ }else if(S.tab==='single'){
+  h=card('סרטון אחד רציף','לכלים בלי פריימים, או לטיוטה מהירה',singlePrompt())+'<p class="hint">טיפ: בפרומפט יחיד הזהות נוטה "לברוח" ככל שהסרטון ארוך. לתוצאה מקצועית עדיף מסלול הפריימים והמעברים.</p>';
+ }else if(S.tab==='neg'){
+  h=card('פרומפט שלילי','לשדה Negative Prompt',negText())+'<p class="hint">בכלים בלי שדה שלילי, הוסף לסוף הפרומפט: Avoid: identity change, flicker, cuts, background changes.</p>';
+ }else if(S.tab==='edit'){
+  h=editPlan();
+ }else if(S.tab==='cost'){
+  h=costTab();
+ }else if(S.tab==='lib'){
+  h=libTab();
+ }else if(S.tab==='gen'){
+  h=genTab();
+ }else if(S.tab==='fix'){
+  h='<p class="hint" style="margin:0 0 12px">משהו לא יצא טוב? העתק את התוספת והדבק אותה בסוף פרומפט המעבר הבעייתי, ואז ייצר מחדש.</p>'+FIXES.map(f=>card(f[0],'תוספת לפרומפט',f[1],f[2])).join('');
+ }else{
+  const items=['כל התמונות באותו יחס מסך ובאותה מסגרת (ראש וכתפיים, פנים במרכז).','אותו רקע ואותה תאורה בכל הגילאים.','העיניים באותו גובה בכל פריים, זה מה שעושה את המורף חלק.','סימנים מזהים (נמש, גומת חן) מופיעים בכל הגילאים.','מעבר אחד בין כל שני גילאים סמוכים, לא קפיצות של 40 שנה.','ייצר 2–3 גרסאות לכל מעבר ובחר את הטובה.','חיתוך: הורד את 2–3 הפריימים הראשונים והאחרונים מכל קליפ לפני החיבור.','מוזיקה אחת לכל הסרטון, ותיקון צבע אחיד בסוף.'];
+  h='<div class="panel"><ol class="checklist">'+items.map(t=>`<li>${t}</li>`).join('')+'</ol></div>';
+ }
+ $('out').innerHTML=h;
+ try{localStorage.setItem('ageStudio',JSON.stringify(S))}catch(e){}
+}
+const FIELDS=['grade','fid','refAge','style','bg','cam','trans','light','mood','open','end','ar','tool','detail','vars','gender','birth','hair','eyes','face','skin','marks','audio','sec','glAge'];
+const CHECKS=['real','era','ref','caps','glasses'];
+function syncForm(){FIELDS.forEach(k=>{$(k).value=S[k]??''});CHECKS.forEach(k=>{$(k).checked=!!S[k]})}
+function saveMine(){try{localStorage.setItem('ageStudioMine',JSON.stringify(MINE))}catch(e){}}
+function fillGaps(){
+ const A=ages();const add=[];
+ for(let i=0;i<A.length-1;i++){const g=A[i+1]-A[i];if(g>20){const n=Math.ceil(g/20)-1;for(let k=1;k<=n;k++)add.push(Math.round(A[i]+g*k/(n+1)))}}
+ S.ages=[...new Set([...S.ages,...add])];
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.a){const a=+t.dataset.a;S.ages=S.ages.includes(a)?S.ages.filter(x=>x!==a):[...S.ages,a];render()}
+ else if(t.dataset.p){Object.assign(S,PRESETS[+t.dataset.p][1]);syncForm();render()}
+ else if(t.dataset.m){const tab=S.tab;Object.assign(S,JSON.parse(JSON.stringify(MINE[+t.dataset.m].s)));S.tab=tab;syncForm();render()}
+ else if(t.dataset.del){MINE.splice(+t.dataset.del,1);saveMine();render()}
+ else if(t.dataset.x){const x=t.dataset.x;S.extras=S.extras.includes(x)?S.extras.filter(e=>e!==x):[...S.extras,x];render()}
+ else if(t.id==='genGo'){runGen();render()}
+ else if(t.dataset.t){S.tab=t.dataset.t;render();if(window.innerWidth<980)$('h-out').scrollIntoView({behavior:'smooth'})}
+ else if(t.id==='addAge'){const a=Math.round(+$('customAge').value);if(a>=1&&a<=100&&!S.ages.includes(a)){S.ages.push(a);$('customAge').value='';render()}}
+ else if(t.id==='fillGaps'){fillGaps();render()}
+ else if(t.id==='saveTpl'){const n=$('tplName').value.trim()||('תבנית '+(MINE.length+1));const s=JSON.parse(JSON.stringify(S));delete s.tab;MINE.push({name:n,s});saveMine();$('tplName').value='';render()}
+ else if(t.id==='reset'){const tab=S.tab;S=JSON.parse(JSON.stringify(DEF));S.tab=tab;syncForm();render()}
+ else if(t.classList.contains('copy')){copy(t.closest('.pc').querySelector('pre').textContent,t)}
+ else if(t.id==='copyProj'){copy(ages().length>1?projectText():'',t)}
+ else if(t.id==='copyAll'){const p=[...document.querySelectorAll('#out pre')].map(p=>p.textContent);copy(p.length?p.join('\n\n---\n\n'):$('out').innerText,t)}
+});
+$('out').addEventListener('change',e=>{const g=e.target.dataset.g;if(g){S.gen[g]=e.target.value}});
+$('customAge').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('addAge').click()}});
+function copy(txt,btn){
+ const old=btn.textContent;
+ navigator.clipboard.writeText(txt).then(()=>{btn.textContent='הועתק ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=old;btn.classList.remove('ok')},1400)}).catch(()=>{btn.textContent='סמן והעתק ידנית'});
+}
+$('f').addEventListener('input',e=>{
+ const el=e.target;if(!el.id||el.id==='customAge'||el.id==='tplName')return;
+ S[el.id]=el.type==='checkbox'?el.checked:(el.id==='sec'?+el.value:el.value);render();
+});
+function start(d){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem('ageStudio')||'null')}catch(e){}
+ if(d&&d.ages)Object.assign(S,d);else if(saved&&Array.isArray(saved.ages))Object.assign(S,saved);
+ if(!TOOLS[S.tool])S.tool='flow';
+ if(!Array.isArray(S.extras))S.extras=[];
+ if(!S.gen||!S.gen.goal)S.gen=JSON.parse(JSON.stringify(DEF.gen));
+ if(!S.fid)S.fid='max';
+ syncForm();render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
