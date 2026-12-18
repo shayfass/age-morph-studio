@@ -824,7 +824,7 @@ function start(d){
  if(!Array.isArray(S.done))S.done=[];if(!Array.isArray(S.myScenes))S.myScenes=[];if(!S.subj)S.subj='one';if(!S.pace)S.pace='even';
  syncForm();render();
 }
-try{if(location.hostname.endsWith('github.io')&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+try{if(location.hostname.endsWith('github.io')&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
