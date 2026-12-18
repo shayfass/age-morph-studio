@@ -206,6 +206,9 @@ th{font-size:13px;color:var(--mute);font-weight:500}
 .track{list-style:none;padding:0;margin:0}.track li{border-bottom:1px solid var(--line)}
 .share{margin-top:12px}.share summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
 textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;direction:ltr}
+dialog{border:0;border-radius:14px;padding:18px;width:min(640px,92vw);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0008}
+dialog textarea{font:13px/1.5 ui-monospace,Menlo,monospace;margin-top:8px}
+.jump{display:none}@media(max-width:979px){.jump{display:flex;align-items:center;position:fixed;bottom:14px;inset-inline-start:14px;min-height:48px;padding:0 18px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-weight:700;text-decoration:none;box-shadow:0 4px 14px #0004;z-index:5}}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .add[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .pc.sel{border-color:var(--acc)}
@@ -261,6 +264,8 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;background
   </div>
 </section>
 
+<dialog id="cpDlg" aria-labelledby="cpH"><h3 id="cpH">העתקה ידנית</h3><p class="hint">הדפדפן חסם העתקה אוטומטית. הטקסט כבר מסומן – לחץ Ctrl+C (או Cmd+C), או לחיצה ארוכה ← העתק בטלפון.</p><textarea id="cpTxt" rows="10" readonly></textarea><div class="row"><button type="button" class="btn" id="cpClose">סגור</button></div></dialog>
+<a href="#h-out" class="jump" id="jump">לפרומפטים ↓</a>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -790,6 +795,7 @@ document.addEventListener('click',e=>{
  else if(t.id==='scSave'){const n=$('scName').value.trim(),x=$('scText').value.trim();if(!n||!x){$('scMsg').textContent='צריך שם ותיאור.';return}const id='my-'+Date.now();S.myScenes=[...(S.myScenes||[]),{id,c:$('scCat').value,t:n,p:x}];S.extras=[...S.extras,id];render()}
  else if(t.dataset.delsc){const id=t.dataset.delsc;S.myScenes=S.myScenes.filter(s=>s.id!==id);S.extras=S.extras.filter(e=>e!==id);render()}
  else if(t.dataset.x){const x=t.dataset.x;S.extras=S.extras.includes(x)?S.extras.filter(e=>e!==x):[...S.extras,x];render()}
+ else if(t.id==='cpClose'){const d=$('cpDlg');try{d.close()}catch(e){d.removeAttribute('open')}}
  else if(t.id==='genGo'){runGen();render()}
  else if(t.dataset.t){S.tab=t.dataset.t;render();if(window.innerWidth<980)$('h-out').scrollIntoView({behavior:'smooth'})}
  else if(t.id==='addAge'){const a=Math.round(+$('customAge').value);if(a>=1&&a<=100&&!S.ages.includes(a)){S.ages.push(a);$('customAge').value='';render()}}
@@ -807,9 +813,12 @@ $('out').addEventListener('change',e=>{const g=e.target.dataset.g;if(g){S.gen[g]
 const KEYS=Object.keys(DEF).filter(k=>k!=='tab');
 $('customAge').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('addAge').click()}});
 function copy(txt,btn){
- const old=btn.textContent;
- navigator.clipboard.writeText(txt).then(()=>{btn.textContent='הועתק ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=old;btn.classList.remove('ok')},1400)}).catch(()=>{btn.textContent='סמן והעתק ידנית'});
+ const old=btn.dataset.l||(btn.dataset.l=btn.textContent);
+ const done=()=>{btn.textContent='הועתק ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=old;btn.classList.remove('ok')},1400)};
+ const fallback=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();if(ok)done();else manual(txt)};
+ try{navigator.clipboard.writeText(txt).then(done,fallback)}catch(e){fallback()}
 }
+function manual(txt){const d=$('cpDlg');$('cpTxt').value=txt;try{d.showModal()}catch(e){d.setAttribute('open','')}$('cpTxt').focus();$('cpTxt').select()}
 $('f').addEventListener('input',e=>{
  const el=e.target;if(!el.id||el.id==='customAge'||el.id==='tplName'||el.id==='impTxt')return;
  S[el.id]=el.type==='checkbox'?el.checked:(el.id==='sec'?+el.value:el.value);render();
