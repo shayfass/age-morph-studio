@@ -1,0 +1,34 @@
+# Spec Delta
+
+## Purpose
+Turn the user's choices about a person, ages, look and format into ready-to-paste English prompts for image and video models.
+
+## ADDED Requirements
+
+### Requirement: Age selection
+The system SHALL let the user pick ages from fixed chips, add custom ages (1–100) and auto-fill gaps larger than 20 years.
+
+#### Scenario: Fill gaps
+- **WHEN** the selected ages are 25 and 80 and the user presses "fill gaps"
+- **THEN** intermediate ages are added so no adjacent gap exceeds 20 years
+
+### Requirement: Keyframe and transition prompts
+The system SHALL output one keyframe image prompt per age and one transition video prompt per adjacent age pair, each with a copy button, reflecting style, background, camera, transition, lighting, mood, color grade, aspect ratio, duration and era clothing.
+
+#### Scenario: Era clothing
+- **WHEN** a birth year is set and era clothing is on
+- **THEN** each keyframe names the decade and year the person was that age
+
+### Requirement: Tool-specific output
+The system SHALL adapt prompts to the selected tool (Google Flow, Dreamina, Kling, Hailuo, Runway, Sora, generic), including first/last frame lines and an audio line for Flow.
+
+#### Scenario: Flow audio
+- **WHEN** the tool is Google Flow
+- **THEN** every transition prompt ends with an Audio line
+
+### Requirement: Alternate prompt kinds
+The system SHALL provide a single-shot timeline prompt, opening and ending clip prompts, a character-sheet prompt when there is no reference photo, restore prompts when real album photos are used, a negative prompt, up to three variations per transition and a short detail level.
+
+#### Scenario: Album mode
+- **WHEN** "real photo per age" is checked
+- **THEN** keyframe prompts are replaced by restore-and-normalize prompts

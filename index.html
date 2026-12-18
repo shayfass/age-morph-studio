@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>סטודיו מעבר גיל</title>
 <meta name="claude:search" content="כלי אינטראקטיבי בעברית לבניית פרומפטים לסרטוני AI של מעבר גיל, שבהם אדם גדל מתינוק למבוגר. בוחרים גילאים, סגנון, רקע, מצלמה וכלי וידאו, ומקבלים פרומפטים באנגלית לדף דמות, תמונות מפתח, מעברים וסרטון יחיד, עם נעילת פנים, מחולל לפי קריטריונים, ספריית סצנות, שחזור תמונות ישנות, ציון מוכנות, תוכנית עריכה והשוואת עלויות. דומה למחולל פרומפטים או לסטודיו תבניות לסרטוני aging morph.">
+<meta name="description" content="כלי בעברית לבניית פרומפטים מקצועיים לסרטוני AI של מעבר גיל – מתינוק למבוגר, עם נעילת פנים לפי תמונה.">
+<meta name="theme-color" content="#2b1740">
+<meta property="og:title" content="סטודיו מעבר גיל">
+<meta property="og:description" content="פרומפטים מקצועיים לסרטוני AI של מעבר גיל, עם נעילת פנים, מחולל לפי קריטריונים והשוואת עלויות.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -77,11 +84,17 @@ input[type=range]{accent-color:var(--acc);min-height:44px}
       <button type="button" class="btn" id="saveTpl">שמור</button>
       <button type="button" class="btn ghost" id="reset">איפוס</button>
     </div>
+    <details class="share"><summary>שיתוף והעברת פרויקט</summary>
+      <p class="hint">"ייצוא" מעתיק את כל ההגדרות כטקסט. מדביקים אותו כאן במכשיר אחר ולוחצים "ייבוא".</p>
+      <textarea id="impTxt" rows="3" placeholder="הדבק כאן טקסט של פרויקט"></textarea>
+      <div class="row"><button type="button" class="btn" id="exp">ייצוא</button><button type="button" class="btn ghost" id="imp">ייבוא</button><span id="impMsg" class="hint" role="status"></span></div>
+    </details>
   </fieldset>
 
   <fieldset>
     <legend>הדמות</legend>
     <div class="grid2">
+      <label>מי בסרטון<select id="subj"><option value="one">אדם אחד</option><option value="couple">זוג שמזדקן יחד</option></select></label>
       <label>מגדר<select id="gender"><option value="">לא מצוין</option><option value="m">זכר</option><option value="f">נקבה</option></select></label>
       <label>שנת לידה (לבגדים לפי תקופה)<input type="number" id="birth" min="1900" max="2026" placeholder="למשל 1988"></label>
       <label>צבע שיער בילדות<input type="text" id="hair" placeholder="למשל light brown, wavy"></label>
@@ -137,7 +150,8 @@ input[type=range]{accent-color:var(--acc);min-height:44px}
       <label>רמת פירוט<select id="detail"><option value="full">מלא (מומלץ)</option><option value="short">קצר וממוקד</option></select></label>
       <label>גרסאות לכל מעבר<select id="vars"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
     </div>
-    <label style="margin-top:12px">שניות לכל מעבר: <output id="secv">5</output><input type="range" id="sec" min="3" max="10" value="5"></label>
+    <label style="margin-top:12px">קצב<select id="pace"><option value="even">אחיד</option><option value="slow">פתיחה איטית</option><option value="build">מתגבר לקראת הסוף</option></select></label>
+    <label style="margin-top:12px">שניות לכל מעבר (בסיס): <output id="secv">5</output><input type="range" id="sec" min="3" max="10" value="5"></label>
     <label style="margin-top:4px">מוזיקה / סאונד (לכלים שמייצרים אודיו)<input type="text" id="audio" placeholder="soft emotional piano, no dialogue"></label>
   </fieldset>
   </form>
@@ -187,6 +201,9 @@ th{font-size:13px;color:var(--mute);font-weight:500}
 .lv .tips{margin-top:8px}.lv small{color:var(--mute)}
 .lvb{padding:2px 10px;border-radius:999px;font-family:Rubik,sans-serif}
 .l1{background:var(--warn);color:#fff}.l2{background:#e8b33a;color:#1a1204}.l3{background:var(--acc);color:var(--acc-ink)}.l4{background:var(--ok);color:#fff}
+.track{list-style:none;padding:0;margin:0}.track li{border-bottom:1px solid var(--line)}
+.share{margin-top:12px}.share summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;direction:ltr}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .add[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .pc.sel{border-color:var(--acc)}
@@ -299,7 +316,7 @@ const RATES=[
  {k:'kling',n:'Kling 3.0',ps:0.091,plan:'Standard ‎$10 לחודש (חודש ראשון ‎$6.99) · 660 קרדיטים',why:'חזק מאוד בתנועה אנושית ריאליסטית. קרדיטים לא עוברים לחודש הבא.'},
  {k:'runway',n:'Runway Gen-4.5',ps:0.16,plan:'מ-‎$12–15 לחודש',why:'שליטה ועריכה מתקדמות, אבל היקר מביניהם לשנייה.'}
 ];
-const DEF={ages:[1,6,14,25],style:'real',bg:'studio',cam:'static',trans:'morph',light:'soft',mood:'smile',open:'none',end:'none',ar:'9:16',sec:5,era:true,caps:false,tool:'flow',detail:'full',vars:'1',gender:'',birth:'',hair:'',eyes:'',face:'',skin:'',marks:'',ref:true,real:false,grade:'natural',fid:'max',refAge:'',extras:[],glasses:false,glAge:35,gen:{goal:'emotional',range:'adult',plat:'reels',len:'s30',budget:'free'},audio:'',tab:'frames'};
+const DEF={ages:[1,6,14,25],style:'real',bg:'studio',cam:'static',trans:'morph',light:'soft',mood:'smile',open:'none',end:'none',ar:'9:16',sec:5,era:true,caps:false,tool:'flow',detail:'full',vars:'1',gender:'',birth:'',hair:'',eyes:'',face:'',skin:'',marks:'',ref:true,real:false,subj:'one',pace:'even',done:[],grade:'natural',fid:'max',refAge:'',extras:[],glasses:false,glAge:35,gen:{goal:'emotional',range:'adult',plat:'reels',len:'s30',budget:'free'},audio:'',tab:'frames'};
 const PRESETS=[
  ['מתינוק לבוגר',{ages:[1,6,14,25],style:'real',bg:'studio',cam:'static',trans:'morph',light:'soft',mood:'smile',open:'none',end:'look',ar:'9:16',sec:5,era:true}],
  ['מסע חיים מלא',{ages:[1,6,14,25,50,80],style:'real',bg:'studio',cam:'push',trans:'morph',light:'soft',mood:'smile',open:'hands',end:'photo',ar:'16:9',sec:6,era:true}],
@@ -355,7 +372,7 @@ function fill(id,obj){$(id).innerHTML=Object.entries(obj).map(([k,v])=>`<option 
 ['style','bg','cam','trans','light','mood','open','end','grade'].forEach(k=>fill(k,OPT[k]));
 fill('tool',TOOLS);
 $('presets').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="chip preset" data-p="${i}">${p[0]}</button>`).join('');
-const TABS=[['gen','מחולל לפי קריטריונים'],['frames','פריימים + מעברים'],['single','פרומפט יחיד'],['neg','פרומפט שלילי'],['edit','תוכנית עריכה'],['cost','כלי ועלות'],['lib','ספריית סצנות'],['fix','פתרון בעיות'],['check','צ׳קליסט']];
+const TABS=[['gen','מחולל לפי קריטריונים'],['frames','פריימים + מעברים'],['single','פרומפט יחיד'],['neg','פרומפט שלילי'],['edit','תוכנית עריכה'],['cost','כלי ועלות'],['lib','ספריית סצנות'],['track','מעקב הפקה'],['fix','פתרון בעיות'],['check','צ׳קליסט']];
 $('tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" class="tab" role="tab" data-t="${k}">${l}</button>`).join('');
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -364,7 +381,19 @@ const ages=()=>[...new Set(S.ages)].sort((a,b)=>a-b);
 const short=()=>S.detail==='short';
 const o=(k,i)=>OPT[k][S[k]][i];
 
-function who(a){return who0(a).replace(/^an? (\d+)/,(m,n)=>(/^(8|11|18)/.test(n)&&!/^(8\d\d|1[18]\d)/.test(n)?'an ':'a ')+n)}
+function secAt(i){const n=ages().length-1,b=+S.sec;if(S.pace==='slow')return i===0?Math.min(10,b+2):b;if(S.pace==='build')return Math.max(3,Math.min(10,b-1+Math.round(2*i/Math.max(1,n-1))));return b}
+function transSum(){let s=0;for(let i=0;i<ages().length-1;i++)s+=secAt(i);return s}
+const secOf=a=>secAt(Math.max(0,ages().indexOf(a)));
+function adapt(t){
+ if(S.subj!=='couple')return t;
+ return t.replace(/head-and-shoulders framing, subject centered and facing the lens/g,'both people side by side from the chest up, centered, facing the lens')
+  .replace(/head-and-shoulders(, centered)?/gi,'both people side by side from the chest up$1')
+  .replace(/clearly the same person/g,'clearly the same two people').replace(/same person/g,'same two people')
+  .replace(/\bthe person\b/g,'both people').replace(/\bThe person\b/g,'Both people')
+  .replace(/the attached reference photo/g,'the two attached reference photos (photo 1 = left person, photo 2 = right person, each face faithful to its own photo)')
+  .replace(/a single person/g,'a couple').replace(/the face must stay/g,'each face must stay').replace(/ gradually grows into /g,' gradually grow into ').replace(/ smoothly ages into /g,' smoothly age into ');
+}
+function who(a){if(S.subj==='couple'){const w=a<=3?'toddlers':a<13?'children':a<18?'teenagers':a<60?'adults':'elderly people';return `a couple of two ${a<=1?'1':a}-year-old ${w} side by side`}return who0(a).replace(/^an? (\d+)/,(m,n)=>(/^(8|11|18)/.test(n)&&!/^(8\d\d|1[18]\d)/.test(n)?'an ':'a ')+n)}
 function who0(a){
  const g=S.gender;
  if(a<=1)return g==='m'?'a 1-year-old baby boy':g==='f'?'a 1-year-old baby girl':'a 1-year-old baby';
@@ -444,7 +473,8 @@ function gradeAt(a){
  const A=ages(),i=A.indexOf(a),f=A.length>1?i/(A.length-1):1;
  return f<0.34?'soft black-and-white':f<0.67?'muted, partially desaturated vintage color':'full natural color';
 }
-function restorePrompt(a){
+function restorePrompt(a){return adapt(restorePrompt0(a))}
+function restorePrompt0(a){
  return [`Restore and prepare this real photo of the person at age ${a<=1?'1':a} for an aging video series.`,
   'Remove scratches, dust, creases, blur, noise and color cast.'+(S.grade==='bw'?'':' If the photo is black-and-white, colorize it naturally.'),
   'Keep the face 100% identical to the original photo: do not change, beautify, smooth or redraw any facial feature, expression or proportion.',
@@ -454,7 +484,7 @@ function restorePrompt(a){
 }
 function musicPrompt(){
  const m={smile:'emotional, tender and hopeful',neutral:'calm, reflective, cinematic',joy:'uplifting, warm and playful'}[S.mood];
- const t=(ages().length-1)*S.sec+(S.open!=='none'?4:0)+(S.end!=='none'?4:0);
+ const t=transSum()+(S.open!=='none'?4:0)+(S.end!=='none'?4:0);
  return `Instrumental, ${m}. Soft solo piano intro, strings slowly join, gentle build to an emotional peak around ${Math.round(t*0.75)} seconds, soft resolve at the end. ${t} seconds long, no vocals, ${S.style==='vintage'?'slightly vintage warm recording texture':'clean modern mix'}.`;
 }
 function postText(){
@@ -473,7 +503,8 @@ function projectText(){
  L.push('== פרומפט שלילי ==',negText(),'','== מוזיקה ==',musicPrompt(),'','== פוסט ==',postText());
  return L.join('\n');
 }
-function framePrompt(a){
+function framePrompt(a){return adapt(framePrompt0(a))}
+function framePrompt0(a){
  const id=idLine(a);
  if(short())return `${cap(who(a))}, ${o('style',2)}. ${cues(a)}${hairAt(a)?', '+hairAt(a):''}. ${idLine(a)} Head-and-shoulders, centered, ${o('mood',2)}, ${o('bg',2)}, ${o('light',2)}. ${ARword[S.ar]}, no text.`;
  return [`${o('style',1)} of ${who(a)}.`,
@@ -488,9 +519,10 @@ function toolTail(a,b,L){
  if(S.tool==='flow')L.push(`Audio: ${S.audio||'soft emotional piano, gentle ambience, no dialogue'}.`);
  if(b!=null&&(S.tool==='runway'||S.tool==='kling'||S.tool==='hailuo'||S.tool==='dreamina'||S.tool==='flow'))L.push(`First frame = the age ${a} keyframe, last frame = the age ${b} keyframe.`);
 }
-function transPrompt(a,b,v){
+function transPrompt(a,b,v){return adapt(transPrompt0(a,b,v))}
+function transPrompt0(a,b,v){
  let L;
- if(short())L=[`${cap(who(a))} smoothly ages into ${who(b)}, same person, ${o('trans',2)}. ${o('style',2)}, ${o('cam',2)}, ${o('bg',2)}, ${o('light',2)}. ${S.sec}s, one shot, no cuts. ${S.ref&&S.fid==='max'?'Face stays faithful to the reference photo; only natural aging changes. ':''}${extrasText(b===ages().at(-1))}`];
+ if(short())L=[`${cap(who(a))} smoothly ages into ${who(b)}, same person, ${o('trans',2)}. ${o('style',2)}, ${o('cam',2)}, ${o('bg',2)}, ${o('light',2)}. ${secOf(a)}s, one shot, no cuts. ${S.ref&&S.fid==='max'?'Face stays faithful to the reference photo; only natural aging changes. ':''}${extrasText(b===ages().at(-1))}`];
  else L=[`${o('style',1)}.`,
   `${cap(who(a))} gradually grows into ${who(b)} — clearly the same person.`,
   o('trans',1),
@@ -498,21 +530,23 @@ function transPrompt(a,b,v){
   idLine(b),
   extrasText(b===ages().at(-1)),
   `Camera: ${o('cam',1)}. Background: ${o('bg',1)}, kept consistent. Lighting: ${o('light',1)}. Color: ${o('grade',1)}.`,
-  `Duration about ${S.sec} seconds, one continuous shot, ${ARword[S.ar]}.`];
+  `Duration about ${secOf(a)} seconds, one continuous shot, ${ARword[S.ar]}.`];
  if(VAR_NOTES[v])L.push(VAR_NOTES[v]);
  toolTail(a,b,L);
  return L.filter(Boolean).join('\n');
 }
-function bookend(kind){
+function bookend(kind){return adapt(bookend0(kind))}
+function bookend0(kind){
  const A=ages();const a=kind==='open'?A[0]:A[A.length-1];
  const L=[`${o('style',1)}.`,OPT[kind][S[kind]][1],`The person is ${who(a)}. ${idLine()}`,`Background: ${o('bg',1)}. Lighting: ${o('light',1)}. About 4 seconds, ${ARword[S.ar]}, no text.`];
  toolTail(a,null,L);
  return L.filter(Boolean).join('\n');
 }
-function singlePrompt(){
+function singlePrompt(){return adapt(singlePrompt0())}
+function singlePrompt0(){
  const A=ages();const per=S.sec;let t=0;const beats=[];
  if(S.open!=='none'){beats.push(`0–3s: ${OPT.open[S.open][1].replace('Opening shot: ','')}`);t=3}
- A.forEach(a=>{beats.push(`${t}–${t+per}s: ${who(a)} — ${cues(a)}, ${eraAt(a)}.`);t+=per});
+ A.forEach((a,i)=>{const d=i<A.length-1?secAt(i):per;beats.push(`${t}–${t+d}s: ${who(a)} — ${cues(a)}, ${eraAt(a)}.`);t+=d});
  if(S.end!=='none'){beats.push(`${t}–${t+4}s: ${OPT.end[S.end][1].replace('Final shot: ','')}`);t+=4}
  const L=[`${o('style',1)}. One continuous shot of a single person aging from ${who(A[0]).replace(/^an? /,'')} to ${who(A[A.length-1]).replace(/^an? /,'')}.`,
   fidLine(null),
@@ -527,7 +561,7 @@ function singlePrompt(){
 }
 const NEG='identity change, different person, face distortion, warped features, melting face, flickering, jitter, sudden cuts, flash transitions, extra people, extra limbs, deformed hands, deformed teeth, cross-eyed, background changing, lighting changing, camera shake, blurry, low resolution, plastic skin, text, captions, watermark, logo';
 
-function lvl(kind,txt,gap){
+function lvl(kind,txt,gap,sec){
  const wc=txt.split(/\s+/).length,sh=short();
  const C=[
   [S.real||(S.ref&&S.fid==='max'),25,'נעילת פנים לפי תמונה אמיתית',S.ref?'העלה את נאמנות הפנים ל"מקסימלית"':'סמן "יש לי תמונת רפרנס" ובחר נאמנות מקסימלית – זה הגורם החשוב ביותר'],
@@ -538,7 +572,7 @@ function lvl(kind,txt,gap){
  ];
  if(kind==='trans')C.push(
   [gap<=20,15,`פער של ${gap} שנים במעבר`,`פער של ${gap} שנים גדול מדי – לחץ "השלם פערים"`],
-  [S.sec<=6,8,`משך ${S.sec} שניות`,'מעבר מעל 6 שניות נוטה לרצד ולאבד זהות – קצר ל-4–6'],
+  [(sec||S.sec)<=6,8,`משך ${sec||S.sec} שניות`,'מעבר מעל 6 שניות נוטה לרצד ולאבד זהות – קצר ל-4–6'],
   [S.tool!=='generic',8,'מותאם לכלי עם פריים ראשון ואחרון','בחר כלי וידאו כדי לקבל הוראת פריים ראשון ואחרון'],
   [!(S.cam==='orbit'&&S.trans==='morph'),8,'מצלמה שמתאימה למורף','סיבוב מצלמה בזמן מורף מעוות פנים – בחר סטטית או התקרבות'],
   [S.extras.length<=2,5,'לא עמוס בתוספות','יותר מ-2 סצנות מיוחדות מבלבלות את המודל – השאר 1–2']);
@@ -557,7 +591,7 @@ function negText(){return NEG+(S.ref&&S.fid!=='normal'?', beautified face, ideal
 function quality(){
  const A=ages();const gaps=A.slice(1).map((a,i)=>a-A[i]);const mg=Math.max(0,...gaps);
  const segs=A.length-1+(S.open!=='none'?1:0)+(S.end!=='none'?1:0);
- const total=(A.length-1)*S.sec+(S.open!=='none'?4:0)+(S.end!=='none'?4:0);
+ const total=transSum()+(S.open!=='none'?4:0)+(S.end!=='none'?4:0);
  const T=[
   [A.length>=3,'יש לפחות 3 גילאים','הוסף לפחות 3 גילאים כדי שהמעבר ירגיש כמו מסע'],
   [A.length<=7,'מספר גילאים סביר','יותר מ-7 גילאים מאריך מאוד את העבודה, שקול לצמצם'],
@@ -580,7 +614,7 @@ function quality(){
 function editPlan(){
  const A=ages();const items=[];
  if(S.open!=='none')items.push({n:'פתיחה',d:4,x:1,cap:''});
- for(let i=0;i<A.length-1;i++){const y=yearAt(A[i+1]);items.push({n:`${A[i]<=1?'תינוק':A[i]}→${A[i+1]}`,d:S.sec,cap:`${ageLbl(A[i+1])}${y?' · '+y:''}`})}
+ for(let i=0;i<A.length-1;i++){const y=yearAt(A[i+1]);items.push({n:`${A[i]<=1?'תינוק':A[i]}→${A[i+1]}`,d:secAt(i),cap:`${ageLbl(A[i+1])}${y?' · '+y:''}`})}
  if(S.end!=='none')items.push({n:'סיום',d:4,x:1,cap:''});
  const total=items.reduce((s,i)=>s+i.d,0);let t=0;
  const fmt=s=>`0:${String(Math.round(s)).padStart(2,'0')}`.replace(/^0:(\d\d\d)/,'$1');
@@ -606,7 +640,7 @@ function editPlan(){
 function costTab(){
  const A=ages();const V=+S.vars;
  const clips=(A.length-1)*V+((S.open!=='none')+(S.end!=='none'))*V;
- const secs=(A.length-1)*S.sec*V+((S.open!=='none')+(S.end!=='none'))*4*V;
+ const secs=transSum()*V+((S.open!=='none')+(S.end!=='none'))*4*V;
  const imgs=A.length+(S.ref?0:1);
  const R=RATES.map(r=>({...r,min:secs*r.ps,real:secs*r.ps*1.5})).sort((a,b)=>a.min-b.min);
  const mx=Math.max(...R.map(r=>r.real));
@@ -627,6 +661,22 @@ function costTab(){
   <li>הסאונד מתווסף בעריכה, אין צורך לשלם עליו בכל קליפ.</li>
   <li>בקרדיטים חודשיים: תכנן את הפרויקט לפני שהקרדיטים פגים בסוף החודש.</li>
  </ol>`;
+}
+function trackItems(){
+ const A=ages(),I=[];
+ if(!S.ref&&!S.real)I.push(['sheet','דף דמות']);
+ A.forEach(a=>I.push(['k-'+a,(S.real?'שחזור תמונה · ':'תמונת מפתח · ')+ageLbl(a)]));
+ if(S.open!=='none')I.push(['open','קליפ פתיחה']);
+ for(let i=0;i<A.length-1;i++)I.push([`t-${A[i]}-${A[i+1]}`,`קליפ מעבר ${A[i]<=1?'תינוק':A[i]} → ${A[i+1]} (${secAt(i)} שנ׳)`]);
+ if(S.end!=='none')I.push(['end','קליפ סיום']);
+ I.push(['edit','חיבור בעריכה, מוזיקה וגרייד'],['up','הגדלת רזולוציה וייצוא']);
+ return I;
+}
+function trackTab(){
+ const I=trackItems(),d=I.filter(x=>S.done.includes(x[0])).length,pc=Math.round(d/I.length*100);
+ return `<div class="score"><div class="score-top"><span>התקדמות ההפקה · ${d} מתוך ${I.length}</span><strong>${pc}%</strong></div><div class="meter"><i style="width:${pc}%"></i></div></div>
+ <ul class="track">${I.map(([id,l])=>`<li><label class="check"><input type="checkbox" data-d="${id}"${S.done.includes(id)?' checked':''}> ${esc(l)}</label></li>`).join('')}</ul>
+ <p class="hint">הסימונים נשמרים בדפדפן הזה. שינוי גילאים מוסיף ומסיר שלבים אוטומטית.</p>`;
 }
 function libTab(){
  const cats=['מעבר','סצנה','סגנון'];
@@ -655,9 +705,9 @@ function runGen(){
  Object.assign(S,GEN.budget[G.budget][1]);
  if(S.ref)S.fid='max';
  S.detail=S.tool==='hailuo'?'short':'full';
- const tot=(A.length-1)*S.sec+bk;
+ const tot=transSum()+bk;
  G.done=[`סגנון "${OPT.style[S.style][0]}" עם מעבר "${OPT.trans[S.trans][0]}" – מתאים למטרה "${GEN.goal[G.goal][0]}".`,
-  `גילאים: ${A.map(a=>a<=1?'תינוק':a).join(', ')} – ${A.length-1} מעברים של ${S.sec} שניות, סה״כ כ-${tot} שניות.`,
+  `גילאים: ${A.map(a=>a<=1?'תינוק':a).join(', ')} – ${A.length-1} מעברים של כ-${S.sec} שניות, סה״כ כ-${tot} שניות.`,
   `פתיחה: ${OPT.open[S.open][0]} · סיום: ${OPT.end[S.end][0]}.`,
   `סצנות מיוחדות שנוספו: ${SCENES.filter(s=>S.extras.includes(s.id)).map(s=>s.t).join(', ')||'אין'}.`,
   `${ARword[S.ar]} ל${GEN.plat[G.plat][0]}, כלי: ${TOOLS[S.tool][0]}, ${S.vars} ${S.vars==='1'?'גרסה':'גרסאות'} לכל מעבר.`,
@@ -677,14 +727,14 @@ function render(){
  $('fidBox').style.display=$('fidHint').style.display=S.ref?'':'none';
  quality();
  let h='';
- if(A.length<2&&S.tab!=='gen'&&S.tab!=='lib'){h='<p>בחר לפחות שני גילאים.</p>'}
+ if(A.length<2&&S.tab!=='gen'&&S.tab!=='lib'&&S.tab!=='track'){h='<p>בחר לפחות שני גילאים.</p>'}
  else if(S.tab==='frames'){
   if(!S.ref&&!S.real){h+='<h3 class="sec-h" style="margin-top:4px">שלב 0 · דף דמות</h3>'+card('דף דמות','מייצרים פעם אחת ומעלים כרפרנס לכל התמונות',sheetPrompt(),'אין לך תמונת רפרנס, לכן זה הצעד שהכי משפר עקביות.')}
   h+=`<h3 class="sec-h"${S.ref?' style="margin-top:4px"':''}>שלב 1 · תמונות מפתח</h3><p class="hint" style="margin:-4px 0 10px">איפה: Nano Banana Pro ב-Google Flow או באפליקציית Gemini (יש מסלול חינמי). העלה את תמונת הרפרנס${S.ref?'':' / דף הדמות'} עם כל פרומפט.${S.ref?' לנאמנות מקסימלית: העלה תמיד את התמונה המקורית, לא תמונה שנוצרה בשלב קודם, ובדוק כל תמונה מול המקור לפני שממשיכים לווידאו.':''}</p>`;
   h+=S.real?A.map(a=>card('שחזור ויישור: '+ageLbl(a),'מעלים את התמונה האמיתית מהגיל הזה',restorePrompt(a))).join(''):A.map(a=>{const t=framePrompt(a);return card('תמונה: '+ageLbl(a),'למודל תמונה',t,'',lvl('frame',t))}).join('');
   h+='<h3 class="sec-h">שלב 2 · קליפים בווידאו</h3>';
   if(S.open!=='none')h+=card('פתיחה','כ-4 שניות',bookend('open'));
-  for(let i=0;i<A.length-1;i++)for(let v=0;v<+S.vars;v++){const t=transPrompt(A[i],A[i+1],v);h+=card(`מעבר ${i+1}: ${A[i]<=1?'תינוק':A[i]} ← ${A[i+1]}`,(+S.vars>1?`גרסה ${'ABC'[v]} · `:'')+`${S.sec} שניות`,t,'',lvl('trans',t,A[i+1]-A[i]))}
+  for(let i=0;i<A.length-1;i++)for(let v=0;v<+S.vars;v++){const t=transPrompt(A[i],A[i+1],v);h+=card(`מעבר ${i+1}: ${A[i]<=1?'תינוק':A[i]} ← ${A[i+1]}`,(+S.vars>1?`גרסה ${'ABC'[v]} · `:'')+`${secAt(i)} שניות`,t,'',lvl('trans',t,A[i+1]-A[i],secAt(i)))}
   if(S.end!=='none')h+=card('סיום','כ-4 שניות',bookend('end'));
  }else if(S.tab==='single'){
   h=card('סרטון אחד רציף','לכלים בלי פריימים, או לטיוטה מהירה',singlePrompt(),'',lvl('single',singlePrompt()))+'<p class="hint">טיפ: בפרומפט יחיד הזהות נוטה "לברוח" ככל שהסרטון ארוך. לתוצאה מקצועית עדיף מסלול הפריימים והמעברים.</p>';
@@ -694,6 +744,8 @@ function render(){
   h=editPlan();
  }else if(S.tab==='cost'){
   h=costTab();
+ }else if(S.tab==='track'){
+  h=trackTab();
  }else if(S.tab==='lib'){
   h=libTab();
  }else if(S.tab==='gen'){
@@ -707,7 +759,7 @@ function render(){
  $('out').innerHTML=h;
  try{localStorage.setItem('ageStudio',JSON.stringify(S))}catch(e){}
 }
-const FIELDS=['grade','fid','refAge','style','bg','cam','trans','light','mood','open','end','ar','tool','detail','vars','gender','birth','hair','eyes','face','skin','marks','audio','sec','glAge'];
+const FIELDS=['subj','pace','grade','fid','refAge','style','bg','cam','trans','light','mood','open','end','ar','tool','detail','vars','gender','birth','hair','eyes','face','skin','marks','audio','sec','glAge'];
 const CHECKS=['real','era','ref','caps','glasses'];
 function syncForm(){FIELDS.forEach(k=>{$(k).value=S[k]??''});CHECKS.forEach(k=>{$(k).checked=!!S[k]})}
 function saveMine(){try{localStorage.setItem('ageStudioMine',JSON.stringify(MINE))}catch(e){}}
@@ -730,17 +782,21 @@ document.addEventListener('click',e=>{
  else if(t.id==='saveTpl'){const n=$('tplName').value.trim()||('תבנית '+(MINE.length+1));const s=JSON.parse(JSON.stringify(S));delete s.tab;MINE.push({name:n,s});saveMine();$('tplName').value='';render()}
  else if(t.id==='reset'){const tab=S.tab;S=JSON.parse(JSON.stringify(DEF));S.tab=tab;syncForm();render()}
  else if(t.classList.contains('copy')){copy(t.closest('.pc').querySelector('pre').textContent,t)}
+ else if(t.id==='exp'){const o={};KEYS.forEach(k=>o[k]=S[k]);delete o.done;copy(JSON.stringify({ageStudio:1,...o}),t)}
+ else if(t.id==='imp'){const m=$('impMsg');try{const o=JSON.parse($('impTxt').value);if(!o||typeof o!=='object'||!Array.isArray(o.ages))throw 0;KEYS.forEach(k=>{if(k in o&&k!=='done')S[k]=o[k]});if(!TOOLS[S.tool])S.tool='flow';syncForm();render();m.textContent='הפרויקט נטען ✓';$('impTxt').value=''}catch(err){m.textContent='הטקסט לא נראה כמו פרויקט תקין. ההגדרות לא שונו.'}}
  else if(t.id==='copyProj'){copy(ages().length>1?projectText():'',t)}
  else if(t.id==='copyAll'){const p=[...document.querySelectorAll('#out pre')].map(p=>p.textContent);copy(p.length?p.join('\n\n---\n\n'):$('out').innerText,t)}
 });
-$('out').addEventListener('change',e=>{const g=e.target.dataset.g;if(g){S.gen[g]=e.target.value}});
+$('out').addEventListener('change',e=>{const g=e.target.dataset.g;if(g){S.gen[g]=e.target.value}
+ const dd=e.target.dataset.d;if(dd){S.done=e.target.checked?[...new Set([...S.done,dd])]:S.done.filter(x=>x!==dd);render()}});
+const KEYS=Object.keys(DEF).filter(k=>k!=='tab');
 $('customAge').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('addAge').click()}});
 function copy(txt,btn){
  const old=btn.textContent;
  navigator.clipboard.writeText(txt).then(()=>{btn.textContent='הועתק ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=old;btn.classList.remove('ok')},1400)}).catch(()=>{btn.textContent='סמן והעתק ידנית'});
 }
 $('f').addEventListener('input',e=>{
- const el=e.target;if(!el.id||el.id==='customAge'||el.id==='tplName')return;
+ const el=e.target;if(!el.id||el.id==='customAge'||el.id==='tplName'||el.id==='impTxt')return;
  S[el.id]=el.type==='checkbox'?el.checked:(el.id==='sec'?+el.value:el.value);render();
 });
 function start(d){
@@ -750,8 +806,10 @@ function start(d){
  if(!Array.isArray(S.extras))S.extras=[];
  if(!S.gen||!S.gen.goal)S.gen=JSON.parse(JSON.stringify(DEF.gen));
  if(!S.fid)S.fid='max';
+ if(!Array.isArray(S.done))S.done=[];if(!S.subj)S.subj='one';if(!S.pace)S.pace='even';
  syncForm();render();
 }
+try{if(location.hostname.endsWith('github.io')&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
