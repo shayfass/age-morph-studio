@@ -182,6 +182,11 @@ th{font-size:13px;color:var(--mute);font-weight:500}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
 .kv div{background:var(--card);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mute)}
 .kv b{display:block;color:var(--ink);font-size:17px;font-family:Rubik,sans-serif}
+.lv{border-top:1px solid var(--line);padding:8px 14px;font-size:14px}
+.lv summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lv .tips{margin-top:8px}.lv small{color:var(--mute)}
+.lvb{padding:2px 10px;border-radius:999px;font-family:Rubik,sans-serif}
+.l1{background:var(--warn);color:#fff}.l2{background:#e8b33a;color:#1a1204}.l3{background:var(--acc);color:var(--acc-ink)}.l4{background:var(--ok);color:#fff}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .add[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .pc.sel{border-color:var(--acc)}
@@ -522,8 +527,30 @@ function singlePrompt(){
 }
 const NEG='identity change, different person, face distortion, warped features, melting face, flickering, jitter, sudden cuts, flash transitions, extra people, extra limbs, deformed hands, deformed teeth, cross-eyed, background changing, lighting changing, camera shake, blurry, low resolution, plastic skin, text, captions, watermark, logo';
 
-function card(title,sub,txt,why){
- return `<div class="pc"><div class="pc-h"><h3>${esc(title)} <small>${esc(sub)}</small></h3><button type="button" class="copy">העתק</button></div><pre>${esc(txt)}</pre>${why?`<p class="why">${esc(why)}</p>`:''}</div>`;
+function lvl(kind,txt,gap){
+ const wc=txt.split(/\s+/).length,sh=short();
+ const C=[
+  [S.real||(S.ref&&S.fid==='max'),25,'נעילת פנים לפי תמונה אמיתית',S.ref?'העלה את נאמנות הפנים ל"מקסימלית"':'סמן "יש לי תמונת רפרנס" ובחר נאמנות מקסימלית – זה הגורם החשוב ביותר'],
+  [dna().length>8||S.real,10,'סימנים מזהים מוגדרים','מלא מבנה פנים, צבע עיניים וסימנים מזהים (נמש, גומה)'],
+  [!S.era||!!yearAt(1),8,'בגדים ותסרוקת מדויקים לתקופה','הזן שנת לידה, כך כל גיל יקבל את העשור הנכון'],
+  [sh?wc<=70:(wc>=40&&wc<=(kind==='frame'?190:250)),10,`אורך מאוזן (${wc} מילים)`,sh?'הפרומפט ארוך לכלי הזה – קצר את הסימנים המזהים':'הפרומפט ארוך מדי – עבור לרמת פירוט "קצר וממוקד" או הורד תוספות'],
+  [S.bg!=='eras',8,'רקע קבוע לאורך הסדרה','רקע שמשתנה לפי תקופה מקשה על מעבר חלק – בחר רקע קבוע']
+ ];
+ if(kind==='trans')C.push(
+  [gap<=20,15,`פער של ${gap} שנים במעבר`,`פער של ${gap} שנים גדול מדי – לחץ "השלם פערים"`],
+  [S.sec<=6,8,`משך ${S.sec} שניות`,'מעבר מעל 6 שניות נוטה לרצד ולאבד זהות – קצר ל-4–6'],
+  [S.tool!=='generic',8,'מותאם לכלי עם פריים ראשון ואחרון','בחר כלי וידאו כדי לקבל הוראת פריים ראשון ואחרון'],
+  [!(S.cam==='orbit'&&S.trans==='morph'),8,'מצלמה שמתאימה למורף','סיבוב מצלמה בזמן מורף מעוות פנים – בחר סטטית או התקרבות'],
+  [S.extras.length<=2,5,'לא עמוס בתוספות','יותר מ-2 סצנות מיוחדות מבלבלות את המודל – השאר 1–2']);
+ if(kind==='frame')C.push([S.cam==='static'||S.cam==='push',10,'מסגרת ראש וכתפיים יציבה','מצלמה בתנועה מקשה לשמור על אותה מסגרת בכל התמונות']);
+ if(kind==='single')C.push([ages().length<=4,20,'מעט שלבים בפרומפט יחיד','פרומפט יחיד עם יותר מ-4 גילאים מאבד זהות – עבור ללשונית "פריימים + מעברים"']);
+ const tot=C.reduce((s,c)=>s+c[1],0),got=C.reduce((s,c)=>s+(c[0]?c[1]:0),0),sc=Math.round(got/tot*100);
+ const L=sc>=85?'מעולה':sc>=70?'מקצועי':sc>=50?'טוב':'בסיסי';
+ const bad=C.filter(c=>!c[0]).sort((a,b)=>b[1]-a[1]);
+ return {sc,html:`<details class="lv"><summary><b class="lvb l${sc>=85?4:sc>=70?3:sc>=50?2:1}">${L} · ${sc}</b> רמת הפרומפט – ${bad.length?'איך לשפר':'מה משפיע'}</summary><ul class="tips">${bad.map(c=>`<li class="n">${esc(c[3])} <small>(+${Math.round(c[1]/tot*100)})</small></li>`).join('')}${C.filter(c=>c[0]).map(c=>`<li class="y">${esc(c[2])}</li>`).join('')}</ul></details>`};
+}
+function card(title,sub,txt,why,lv){
+ return `<div class="pc"><div class="pc-h"><h3>${esc(title)} <small>${esc(sub)}</small></h3><button type="button" class="copy">העתק</button></div><pre>${esc(txt)}</pre>${why?`<p class="why">${esc(why)}</p>`:''}${lv?lv.html:''}</div>`;
 }
 
 function negText(){return NEG+(S.ref&&S.fid!=='normal'?', beautified face, idealized features, altered ethnicity, different nose, different eye shape, face swap':'')}
@@ -654,13 +681,13 @@ function render(){
  else if(S.tab==='frames'){
   if(!S.ref&&!S.real){h+='<h3 class="sec-h" style="margin-top:4px">שלב 0 · דף דמות</h3>'+card('דף דמות','מייצרים פעם אחת ומעלים כרפרנס לכל התמונות',sheetPrompt(),'אין לך תמונת רפרנס, לכן זה הצעד שהכי משפר עקביות.')}
   h+=`<h3 class="sec-h"${S.ref?' style="margin-top:4px"':''}>שלב 1 · תמונות מפתח</h3><p class="hint" style="margin:-4px 0 10px">איפה: Nano Banana Pro ב-Google Flow או באפליקציית Gemini (יש מסלול חינמי). העלה את תמונת הרפרנס${S.ref?'':' / דף הדמות'} עם כל פרומפט.${S.ref?' לנאמנות מקסימלית: העלה תמיד את התמונה המקורית, לא תמונה שנוצרה בשלב קודם, ובדוק כל תמונה מול המקור לפני שממשיכים לווידאו.':''}</p>`;
-  h+=S.real?A.map(a=>card('שחזור ויישור: '+ageLbl(a),'מעלים את התמונה האמיתית מהגיל הזה',restorePrompt(a))).join(''):A.map(a=>card('תמונה: '+ageLbl(a),'למודל תמונה',framePrompt(a))).join('');
+  h+=S.real?A.map(a=>card('שחזור ויישור: '+ageLbl(a),'מעלים את התמונה האמיתית מהגיל הזה',restorePrompt(a))).join(''):A.map(a=>{const t=framePrompt(a);return card('תמונה: '+ageLbl(a),'למודל תמונה',t,'',lvl('frame',t))}).join('');
   h+='<h3 class="sec-h">שלב 2 · קליפים בווידאו</h3>';
   if(S.open!=='none')h+=card('פתיחה','כ-4 שניות',bookend('open'));
-  for(let i=0;i<A.length-1;i++)for(let v=0;v<+S.vars;v++)h+=card(`מעבר ${i+1}: ${A[i]<=1?'תינוק':A[i]} ← ${A[i+1]}`,(+S.vars>1?`גרסה ${'ABC'[v]} · `:'')+`${S.sec} שניות`,transPrompt(A[i],A[i+1],v));
+  for(let i=0;i<A.length-1;i++)for(let v=0;v<+S.vars;v++){const t=transPrompt(A[i],A[i+1],v);h+=card(`מעבר ${i+1}: ${A[i]<=1?'תינוק':A[i]} ← ${A[i+1]}`,(+S.vars>1?`גרסה ${'ABC'[v]} · `:'')+`${S.sec} שניות`,t,'',lvl('trans',t,A[i+1]-A[i]))}
   if(S.end!=='none')h+=card('סיום','כ-4 שניות',bookend('end'));
  }else if(S.tab==='single'){
-  h=card('סרטון אחד רציף','לכלים בלי פריימים, או לטיוטה מהירה',singlePrompt())+'<p class="hint">טיפ: בפרומפט יחיד הזהות נוטה "לברוח" ככל שהסרטון ארוך. לתוצאה מקצועית עדיף מסלול הפריימים והמעברים.</p>';
+  h=card('סרטון אחד רציף','לכלים בלי פריימים, או לטיוטה מהירה',singlePrompt(),'',lvl('single',singlePrompt()))+'<p class="hint">טיפ: בפרומפט יחיד הזהות נוטה "לברוח" ככל שהסרטון ארוך. לתוצאה מקצועית עדיף מסלול הפריימים והמעברים.</p>';
  }else if(S.tab==='neg'){
   h=card('פרומפט שלילי','לשדה Negative Prompt',negText())+'<p class="hint">בכלים בלי שדה שלילי, הוסף לסוף הפרומפט: Avoid: identity change, flicker, cuts, background changes.</p>';
  }else if(S.tab==='edit'){
