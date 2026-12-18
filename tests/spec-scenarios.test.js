@@ -39,6 +39,19 @@ t('site-hosting','Artifact',A=>{let called=false;const B=app('https://claude.ai/
 t('site-hosting','Offline reopen',()=>{const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');ok(/caches\.match/.test(sw)&&/index\.html/.test(sw),'no offline')});
 t('site-hosting','Share link',()=>{ok(/og:title/.test(HTML)&&/og:description/.test(HTML)&&/theme-color/.test(HTML)&&fs.existsSync(path.join(__dirname,'..','manifest.webmanifest')),'meta')});
 
+t('prompt-builder','Join instruction',A=>{for(const tool of Object.keys({flow:1,kling:1,hailuo:1,dreamina:1,runway:1,sora:1,generic:1})){A.set('tool',tool);A.tab('frames');const T=A.pres().filter(p=>/gradually grows/.test(p));ok(T.length&&T.every(p=>/Hold still for the first and last/.test(p)&&/one continuous shot/.test(p)),tool)}});
+t('prompt-builder','Kling with 7 seconds',A=>{A.set('tool','kling');A.set('sec','7');A.tab('frames');ok(A.pres().filter(p=>/gradually grows/.test(p)).every(p=>/Generate a 10-second clip/.test(p)),'len');A.tab('edit');ok(/מייצרים 10 שנ׳ ← האצה ל-143%/.test(A.d.querySelector('table').textContent),'retime')});
+t('prompt-builder','Sora',A=>{A.set('tool','sora');A.tab('frames');ok(A.pres().filter(p=>/gradually grows/.test(p)).every(p=>/Start frame = the age \d+ keyframe/.test(p)&&/final frame/.test(p)),'sora')});
+t('prompt-builder','Video addition',A=>{A.set('customVid','warm smile at the end');A.tab('frames');ok(A.pres().filter(p=>/gradually grows/.test(p)).every(p=>/warm smile at the end$/.test(p)),'trans');A.tab('single');ok(/warm smile at the end$/.test(A.pres()[0]),'single')});
+t('guided-generation','Create and use',A=>{A.tab('lib');A.$('scName').value="Grandma's kitchen";A.$('scText').value='Same kitchen table at every age.';A.$('scSave').click();A.tab('frames');ok(A.pres().filter(p=>/gradually grows/.test(p)).every(p=>/Special elements:.*Same kitchen table/.test(p)),'scene');ok(JSON.parse(A.w.localStorage.getItem('ageStudio')).myScenes.length===1,'persist')});
+t('quality-scoring','Trim needed',A=>{A.set('tool','kling');A.set('sec','6');A.tab('frames');ok(/האצה גדולה מדי/.test(A.d.querySelectorAll('.lv')[A.d.querySelectorAll('.lv').length-1].textContent),'no tip')});
+t('smoothness-audit','All tools × pacing: seams, lengths, identical keyframe setup',A=>{
+ for(const tool of ['flow','kling','hailuo','dreamina','runway','sora','generic'])for(const pace of ['even','slow','build']){A.set('tool',tool);A.set('pace',pace);A.ages([1,6,14,18,25]);A.tab('frames');
+  const P=A.pres(),T=P.filter(p=>/gradually grows/.test(p)),K=P.filter(p=>/^photo|^[a-z].* of a /.test(p)&&!/gradually/.test(p));
+  ok(T.length===4,tool+pace+' count');
+  T.forEach(p=>{ok(/Hold still/.test(p)&&/FACE LOCK|reference/.test(p)&&/kept consistent/.test(p),tool+' seam/id/bg');const g=p.match(/Generate a (\d+)-second/);const L={flow:[4,6,8],kling:[5,10],hailuo:[6,10],dreamina:[5,10],runway:[5,10],sora:[4,8,12]}[tool];if(L)ok(g?L.includes(+g[1]):L.includes(+p.match(/Duration about (\d+)/)[1]),tool+pace+' len')});
+  const key=k=>k.split('\n').filter(l=>/^(Background|Expression|Keep)/.test(l)).map(l=>l.replace(/Color: [^.]+\./,'')).join('|');ok(new Set(K.map(key)).size===1,tool+' keyframes differ')}});
+
 (async()=>{let pass=0;
  for(const s of T){const A=app();await new Promise(r=>setTimeout(r,60));
   try{await s.fn(A);if(A.errs.length)throw new Error(A.errs[0]);pass++;console.log('✓',s.cap,'·',s.name)}catch(e){console.log('✗',s.cap,'·',s.name,'→',e.message)}}

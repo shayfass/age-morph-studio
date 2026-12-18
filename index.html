@@ -152,6 +152,8 @@ input[type=range]{accent-color:var(--acc);min-height:44px}
     </div>
     <label style="margin-top:12px">קצב<select id="pace"><option value="even">אחיד</option><option value="slow">פתיחה איטית</option><option value="build">מתגבר לקראת הסוף</option></select></label>
     <label style="margin-top:12px">שניות לכל מעבר (בסיס): <output id="secv">5</output><input type="range" id="sec" min="3" max="10" value="5"></label>
+    <label style="margin-top:4px">הוראה משלך לכל פרומפטי התמונות (באנגלית)<input type="text" id="customImg" placeholder="למשל: wearing a small gold necklace at every age"></label>
+    <label style="margin-top:4px">הוראה משלך לכל פרומפטי הווידאו (באנגלית)<input type="text" id="customVid" placeholder="למשל: warm smile at the end of every clip"></label>
     <label style="margin-top:4px">מוזיקה / סאונד (לכלים שמייצרים אודיו)<input type="text" id="audio" placeholder="soft emotional piano, no dialogue"></label>
   </fieldset>
   </form>
@@ -316,7 +318,7 @@ const RATES=[
  {k:'kling',n:'Kling 3.0',ps:0.091,plan:'Standard ‎$10 לחודש (חודש ראשון ‎$6.99) · 660 קרדיטים',why:'חזק מאוד בתנועה אנושית ריאליסטית. קרדיטים לא עוברים לחודש הבא.'},
  {k:'runway',n:'Runway Gen-4.5',ps:0.16,plan:'מ-‎$12–15 לחודש',why:'שליטה ועריכה מתקדמות, אבל היקר מביניהם לשנייה.'}
 ];
-const DEF={ages:[1,6,14,25],style:'real',bg:'studio',cam:'static',trans:'morph',light:'soft',mood:'smile',open:'none',end:'none',ar:'9:16',sec:5,era:true,caps:false,tool:'flow',detail:'full',vars:'1',gender:'',birth:'',hair:'',eyes:'',face:'',skin:'',marks:'',ref:true,real:false,subj:'one',pace:'even',done:[],grade:'natural',fid:'max',refAge:'',extras:[],glasses:false,glAge:35,gen:{goal:'emotional',range:'adult',plat:'reels',len:'s30',budget:'free'},audio:'',tab:'frames'};
+const DEF={ages:[1,6,14,25],style:'real',bg:'studio',cam:'static',trans:'morph',light:'soft',mood:'smile',open:'none',end:'none',ar:'9:16',sec:5,era:true,caps:false,tool:'flow',detail:'full',vars:'1',gender:'',birth:'',hair:'',eyes:'',face:'',skin:'',marks:'',ref:true,real:false,customImg:'',customVid:'',myScenes:[],subj:'one',pace:'even',done:[],grade:'natural',fid:'max',refAge:'',extras:[],glasses:false,glAge:35,gen:{goal:'emotional',range:'adult',plat:'reels',len:'s30',budget:'free'},audio:'',tab:'frames'};
 const PRESETS=[
  ['מתינוק לבוגר',{ages:[1,6,14,25],style:'real',bg:'studio',cam:'static',trans:'morph',light:'soft',mood:'smile',open:'none',end:'look',ar:'9:16',sec:5,era:true}],
  ['מסע חיים מלא',{ages:[1,6,14,25,50,80],style:'real',bg:'studio',cam:'push',trans:'morph',light:'soft',mood:'smile',open:'hands',end:'photo',ar:'16:9',sec:6,era:true}],
@@ -381,6 +383,13 @@ const ages=()=>[...new Set(S.ages)].sort((a,b)=>a-b);
 const short=()=>S.detail==='short';
 const o=(k,i)=>OPT[k][S[k]][i];
 
+const TOOL_LEN={flow:[4,6,8],kling:[5,10],hailuo:[6,10],dreamina:[5,10],runway:[5,10],sora:[4,8,12],generic:null};
+function genLen(s){const L=TOOL_LEN[S.tool];if(!L)return s;return L.find(x=>x>=s)||L.at(-1)}
+function genSum(){let s=0;for(let i=0;i<ages().length-1;i++)s+=genLen(secAt(i));return s}
+const SEAM='Hold still for the first and last half second, matching the first and last frames exactly, so consecutive clips join seamlessly.';
+const plus=(t,x)=>x&&x.trim()?t+'\n'+x.trim():t;
+function allScenes(){return [...SCENES,...(S.myScenes||[]).map(s=>({...s,mine:1}))]}
+function durLine(s){const g=genLen(s);return g===s?`Duration about ${s} seconds, one continuous shot`:`Generate a ${g}-second clip with the change spread evenly across the whole clip (it will be retimed to about ${s} seconds), one continuous shot`}
 function secAt(i){const n=ages().length-1,b=+S.sec;if(S.pace==='slow')return i===0?Math.min(10,b+2):b;if(S.pace==='build')return Math.max(3,Math.min(10,b-1+Math.round(2*i/Math.max(1,n-1))));return b}
 function transSum(){let s=0;for(let i=0;i<ages().length-1;i++)s+=secAt(i);return s}
 const secOf=a=>secAt(Math.max(0,ages().indexOf(a)));
@@ -455,7 +464,7 @@ function idLine(a){
   d?`Identity details that stay the same at every age: ${d}.`:''].filter(Boolean).join(' ');
 }
 function extrasText(last=true){
- const X=SCENES.filter(s=>S.extras.includes(s.id)&&(!s.end||last));
+ const X=allScenes().filter(s=>S.extras.includes(s.id)&&(!s.end||last));
  return X.length?'Special elements: '+X.map(s=>s.p).join(' '):'';
 }
 const ARword={'9:16':'vertical 9:16','16:9':'horizontal 16:9','1:1':'square 1:1'};
@@ -473,7 +482,7 @@ function gradeAt(a){
  const A=ages(),i=A.indexOf(a),f=A.length>1?i/(A.length-1):1;
  return f<0.34?'soft black-and-white':f<0.67?'muted, partially desaturated vintage color':'full natural color';
 }
-function restorePrompt(a){return adapt(restorePrompt0(a))}
+function restorePrompt(a){return adapt(plus(restorePrompt0(a),S.customImg))}
 function restorePrompt0(a){
  return [`Restore and prepare this real photo of the person at age ${a<=1?'1':a} for an aging video series.`,
   'Remove scratches, dust, creases, blur, noise and color cast.'+(S.grade==='bw'?'':' If the photo is black-and-white, colorize it naturally.'),
@@ -503,7 +512,7 @@ function projectText(){
  L.push('== פרומפט שלילי ==',negText(),'','== מוזיקה ==',musicPrompt(),'','== פוסט ==',postText());
  return L.join('\n');
 }
-function framePrompt(a){return adapt(framePrompt0(a))}
+function framePrompt(a){return adapt(plus(framePrompt0(a),S.customImg))}
 function framePrompt0(a){
  const id=idLine(a);
  if(short())return `${cap(who(a))}, ${o('style',2)}. ${cues(a)}${hairAt(a)?', '+hairAt(a):''}. ${idLine(a)} Head-and-shoulders, centered, ${o('mood',2)}, ${o('bg',2)}, ${o('light',2)}. ${ARword[S.ar]}, no text.`;
@@ -517,12 +526,13 @@ function framePrompt0(a){
 }
 function toolTail(a,b,L){
  if(S.tool==='flow')L.push(`Audio: ${S.audio||'soft emotional piano, gentle ambience, no dialogue'}.`);
- if(b!=null&&(S.tool==='runway'||S.tool==='kling'||S.tool==='hailuo'||S.tool==='dreamina'||S.tool==='flow'))L.push(`First frame = the age ${a} keyframe, last frame = the age ${b} keyframe.`);
+ if(b!=null&&TOOL_LEN[S.tool]&&S.tool!=='sora')L.push(`First frame = the age ${a} keyframe, last frame = the age ${b} keyframe.`);
+ else if(b!=null)L.push(`Start frame = the age ${a} keyframe; the clip must end looking exactly like the age ${b} keyframe. If the ending drifts, regenerate, or start the next clip from this clip's final frame.`);
 }
-function transPrompt(a,b,v){return adapt(transPrompt0(a,b,v))}
+function transPrompt(a,b,v){return adapt(plus(transPrompt0(a,b,v),S.customVid))}
 function transPrompt0(a,b,v){
  let L;
- if(short())L=[`${cap(who(a))} smoothly ages into ${who(b)}, same person, ${o('trans',2)}. ${o('style',2)}, ${o('cam',2)}, ${o('bg',2)}, ${o('light',2)}. ${secOf(a)}s, one shot, no cuts. ${S.ref&&S.fid==='max'?'Face stays faithful to the reference photo; only natural aging changes. ':''}${extrasText(b===ages().at(-1))}`];
+ if(short())L=[`${cap(who(a))} smoothly ages into ${who(b)}, same person, ${o('trans',2)}. ${o('style',2)}, ${o('cam',2)}, ${o('bg',2)}, ${o('light',2)}. ${genLen(secOf(a))}s, one shot, no cuts. ${SEAM} ${S.ref&&S.fid==='max'?'Face stays faithful to the reference photo; only natural aging changes. ':''}${extrasText(b===ages().at(-1))}`];
  else L=[`${o('style',1)}.`,
   `${cap(who(a))} gradually grows into ${who(b)} — clearly the same person.`,
   o('trans',1),
@@ -530,19 +540,20 @@ function transPrompt0(a,b,v){
   idLine(b),
   extrasText(b===ages().at(-1)),
   `Camera: ${o('cam',1)}. Background: ${o('bg',1)}, kept consistent. Lighting: ${o('light',1)}. Color: ${o('grade',1)}.`,
-  `Duration about ${secOf(a)} seconds, one continuous shot, ${ARword[S.ar]}.`];
+  `${durLine(secOf(a))}, ${ARword[S.ar]}.`,
+  SEAM];
  if(VAR_NOTES[v])L.push(VAR_NOTES[v]);
  toolTail(a,b,L);
  return L.filter(Boolean).join('\n');
 }
-function bookend(kind){return adapt(bookend0(kind))}
+function bookend(kind){return adapt(plus(bookend0(kind),S.customVid))}
 function bookend0(kind){
  const A=ages();const a=kind==='open'?A[0]:A[A.length-1];
- const L=[`${o('style',1)}.`,OPT[kind][S[kind]][1],`The person is ${who(a)}. ${idLine()}`,`Background: ${o('bg',1)}. Lighting: ${o('light',1)}. About 4 seconds, ${ARword[S.ar]}, no text.`];
+ const L=[`${o('style',1)}.`,OPT[kind][S[kind]][1],`The person is ${who(a)}. ${idLine()}`,`Background: ${o('bg',1)}. Lighting: ${o('light',1)}. ${durLine(4)}, ${ARword[S.ar]}, no text.`,SEAM];
  toolTail(a,null,L);
  return L.filter(Boolean).join('\n');
 }
-function singlePrompt(){return adapt(singlePrompt0())}
+function singlePrompt(){return adapt(plus(singlePrompt0(),S.customVid))}
 function singlePrompt0(){
  const A=ages();const per=S.sec;let t=0;const beats=[];
  if(S.open!=='none'){beats.push(`0–3s: ${OPT.open[S.open][1].replace('Opening shot: ','')}`);t=3}
@@ -573,6 +584,8 @@ function lvl(kind,txt,gap,sec){
  if(kind==='trans')C.push(
   [gap<=20,15,`פער של ${gap} שנים במעבר`,`פער של ${gap} שנים גדול מדי – לחץ "השלם פערים"`],
   [(sec||S.sec)<=6,8,`משך ${sec||S.sec} שניות`,'מעבר מעל 6 שניות נוטה לרצד ולאבד זהות – קצר ל-4–6'],
+  [/Hold still for the first and last/.test(txt),8,'הקליפ מתחבר לבא בלי קפיצה','חסרה הוראת עצירה בתחילת ובסוף הקליפ'],
+  [genLen(sec||S.sec)-(sec||S.sec)<=3,6,'אורך מתאים לכלי',`הכלי מייצר ${genLen(sec||S.sec)} שנ׳ ותתוכנן ל-${sec||S.sec} – האצה גדולה מדי. כוון ל-${genLen(sec||S.sec)-1}–${genLen(sec||S.sec)} שניות`],
   [S.tool!=='generic',8,'מותאם לכלי עם פריים ראשון ואחרון','בחר כלי וידאו כדי לקבל הוראת פריים ראשון ואחרון'],
   [!(S.cam==='orbit'&&S.trans==='morph'),8,'מצלמה שמתאימה למורף','סיבוב מצלמה בזמן מורף מעוות פנים – בחר סטטית או התקרבות'],
   [S.extras.length<=2,5,'לא עמוס בתוספות','יותר מ-2 סצנות מיוחדות מבלבלות את המודל – השאר 1–2']);
@@ -614,16 +627,16 @@ function quality(){
 function editPlan(){
  const A=ages();const items=[];
  if(S.open!=='none')items.push({n:'פתיחה',d:4,x:1,cap:''});
- for(let i=0;i<A.length-1;i++){const y=yearAt(A[i+1]);items.push({n:`${A[i]<=1?'תינוק':A[i]}→${A[i+1]}`,d:secAt(i),cap:`${ageLbl(A[i+1])}${y?' · '+y:''}`})}
+ for(let i=0;i<A.length-1;i++){const y=yearAt(A[i+1]);items.push({n:`${A[i]<=1?'תינוק':A[i]}→${A[i+1]}`,d:secAt(i),g:genLen(secAt(i)),cap:`${ageLbl(A[i+1])}${y?' · '+y:''}`})}
  if(S.end!=='none')items.push({n:'סיום',d:4,x:1,cap:''});
  const total=items.reduce((s,i)=>s+i.d,0);let t=0;
  const fmt=s=>`0:${String(Math.round(s)).padStart(2,'0')}`.replace(/^0:(\d\d\d)/,'$1');
- const rows=items.map((it,i)=>{const r=`<tr><td>${i+1}</td><td>${esc(it.n)}</td><td dir="ltr">${fmt(t)}–${fmt(t+it.d)}</td><td>${S.caps&&it.cap?esc(it.cap):'—'}</td></tr>`;t+=it.d;return r}).join('');
+ const rows=items.map((it,i)=>{const r=`<tr><td>${i+1}</td><td>${esc(it.n)}</td><td dir="ltr">${fmt(t)}–${fmt(t+it.d)}</td><td>${it.g&&it.g!==it.d?`מייצרים ${it.g} שנ׳ ← האצה ל-${Math.round(it.g/it.d*100)}%`:'כמו שהוא'}</td><td>${S.caps&&it.cap?esc(it.cap):'—'}</td></tr>`;t+=it.d;return r}).join('');
  const music={smile:'פסנתר רגשי רך, מתגבר לקראת הסוף',neutral:'אמביינט עדין עם מיתרים',joy:'אקוסטי אופטימי, קצב בינוני'}[S.mood];
  return `<div class="tl">${items.map(it=>`<div class="${it.x?'x':''}" style="flex:${it.d}">${esc(it.n)}</div>`).join('')}</div>
  <div class="tlx"><span>0:00</span><span>${fmt(total)}</span></div>
  <div class="kv"><div>אורך כולל<b>${total} שניות</b></div><div>קליפים לייצר<b>${items.length}${+S.vars>1?' × '+S.vars:''}</b></div><div>ייצוא<b dir="ltr">${RES[S.ar]} · 30fps</b></div><div>מוזיקה<b style="font-size:15px">${music}</b></div></div>
- <table class="stack"><thead><tr><th>#</th><th>קליפ</th><th>זמן</th><th>כיתוב</th></tr></thead><tbody>${rows}</tbody></table>
+ <table class="stack"><thead><tr><th>#</th><th>קליפ</th><th>זמן</th><th>התאמת אורך</th><th>כיתוב</th></tr></thead><tbody>${rows}</tbody></table>
  <h3 class="sec-h">שלבי העריכה</h3>
  <ol class="checklist">
   <li>ייבא את כל הקליפים לפי הסדר בטבלה, ברזולוציה <span dir="ltr">${RES[S.ar]}</span>.</li>
@@ -640,7 +653,7 @@ function editPlan(){
 function costTab(){
  const A=ages();const V=+S.vars;
  const clips=(A.length-1)*V+((S.open!=='none')+(S.end!=='none'))*V;
- const secs=transSum()*V+((S.open!=='none')+(S.end!=='none'))*4*V;
+ const secs=genSum()*V+((S.open!=='none')+(S.end!=='none'))*4*V;
  const imgs=A.length+(S.ref?0:1);
  const R=RATES.map(r=>({...r,min:secs*r.ps,real:secs*r.ps*1.5})).sort((a,b)=>a.min-b.min);
  const mx=Math.max(...R.map(r=>r.real));
@@ -680,7 +693,7 @@ function trackTab(){
 }
 function libTab(){
  const cats=['מעבר','סצנה','סגנון'];
- return '<p class="hint" style="margin:0 0 12px">לחץ "הוסף" כדי שהקטע ייכנס אוטומטית לכל פרומפטי המעברים ולפרומפט היחיד, או העתק אותו ידנית. מומלץ 1–2 קטעים, לא יותר.</p>'+cats.map(c=>`<h3 class="sec-h">${c==='מעבר'?'מעברים מיוחדים':c==='סצנה'?'סצנות':'תוספות סגנון'}</h3>`+SCENES.filter(s=>s.c===c).map(s=>{const on=S.extras.includes(s.id);return `<div class="pc${on?' sel':''}"><div class="pc-h"><h3>${esc(s.t)} <small>${esc(s.d)}</small></h3><div class="acts"><button type="button" class="copy add" data-x="${s.id}" aria-pressed="${on}">${on?'נוסף ✓':'הוסף'}</button><button type="button" class="copy">העתק</button></div></div><pre>${esc(s.p)}</pre></div>`}).join('')).join('');
+ return '<p class="hint" style="margin:0 0 12px">לחץ "הוסף" כדי שהקטע ייכנס אוטומטית לכל פרומפטי המעברים ולפרומפט היחיד, או העתק אותו ידנית. מומלץ 1–2 קטעים, לא יותר.</p>'+`<div class="panel" style="margin-bottom:8px"><h3 style="font-size:17px;margin-bottom:8px">צור סצנה משלך</h3><div class="grid2"><label>שם<input type="text" id="scName" placeholder="למשל: המטבח של סבתא"></label><label>סוג<select id="scCat"><option>סצנה</option><option>מעבר</option><option>סגנון</option></select></label></div><label style="margin-top:10px">מה קורה בסצנה (באנגלית)<textarea id="scText" rows="2" placeholder="The person sits at grandma's kitchen table, same tablecloth at every age."></textarea></label><div class="row"><button type="button" class="btn" id="scSave">שמור והוסף</button><span id="scMsg" class="hint" role="status"></span></div></div>`+cats.map(c=>`<h3 class="sec-h">${c==='מעבר'?'מעברים מיוחדים':c==='סצנה'?'סצנות':'תוספות סגנון'}</h3>`+allScenes().filter(s=>s.c===c).map(s=>{const on=S.extras.includes(s.id);return `<div class="pc${on?' sel':''}"><div class="pc-h"><h3>${esc(s.t)} <small>${esc(s.mine?'הסצנה שלך':s.d)}</small></h3><div class="acts"><button type="button" class="copy add" data-x="${s.id}" aria-pressed="${on}">${on?'נוסף ✓':'הוסף'}</button><button type="button" class="copy">העתק</button>${s.mine?`<button type="button" class="copy" data-delsc="${s.id}">מחק</button>`:''}</div></div><pre>${esc(s.p)}</pre></div>`}).join('')).join('');
 }
 function genTab(){
  const G=S.gen;
@@ -709,7 +722,7 @@ function runGen(){
  G.done=[`סגנון "${OPT.style[S.style][0]}" עם מעבר "${OPT.trans[S.trans][0]}" – מתאים למטרה "${GEN.goal[G.goal][0]}".`,
   `גילאים: ${A.map(a=>a<=1?'תינוק':a).join(', ')} – ${A.length-1} מעברים של כ-${S.sec} שניות, סה״כ כ-${tot} שניות.`,
   `פתיחה: ${OPT.open[S.open][0]} · סיום: ${OPT.end[S.end][0]}.`,
-  `סצנות מיוחדות שנוספו: ${SCENES.filter(s=>S.extras.includes(s.id)).map(s=>s.t).join(', ')||'אין'}.`,
+  `סצנות מיוחדות שנוספו: ${allScenes().filter(s=>S.extras.includes(s.id)).map(s=>s.t).join(', ')||'אין'}.`,
   `${ARword[S.ar]} ל${GEN.plat[G.plat][0]}, כלי: ${TOOLS[S.tool][0]}, ${S.vars} ${S.vars==='1'?'גרסה':'גרסאות'} לכל מעבר.`,
   S.ref?'נאמנות לפנים הוגדרה למקסימלית, כדי שהדמות תישאר כמו בתמונה.':'אין תמונת רפרנס – כדאי להתחיל מדף הדמות כדי לשמור על עקביות.'];
  syncForm();
@@ -759,7 +772,7 @@ function render(){
  $('out').innerHTML=h;
  try{localStorage.setItem('ageStudio',JSON.stringify(S))}catch(e){}
 }
-const FIELDS=['subj','pace','grade','fid','refAge','style','bg','cam','trans','light','mood','open','end','ar','tool','detail','vars','gender','birth','hair','eyes','face','skin','marks','audio','sec','glAge'];
+const FIELDS=['customImg','customVid','subj','pace','grade','fid','refAge','style','bg','cam','trans','light','mood','open','end','ar','tool','detail','vars','gender','birth','hair','eyes','face','skin','marks','audio','sec','glAge'];
 const CHECKS=['real','era','ref','caps','glasses'];
 function syncForm(){FIELDS.forEach(k=>{$(k).value=S[k]??''});CHECKS.forEach(k=>{$(k).checked=!!S[k]})}
 function saveMine(){try{localStorage.setItem('ageStudioMine',JSON.stringify(MINE))}catch(e){}}
@@ -774,6 +787,8 @@ document.addEventListener('click',e=>{
  else if(t.dataset.p){Object.assign(S,PRESETS[+t.dataset.p][1]);syncForm();render()}
  else if(t.dataset.m){const tab=S.tab;Object.assign(S,JSON.parse(JSON.stringify(MINE[+t.dataset.m].s)));S.tab=tab;syncForm();render()}
  else if(t.dataset.del){MINE.splice(+t.dataset.del,1);saveMine();render()}
+ else if(t.id==='scSave'){const n=$('scName').value.trim(),x=$('scText').value.trim();if(!n||!x){$('scMsg').textContent='צריך שם ותיאור.';return}const id='my-'+Date.now();S.myScenes=[...(S.myScenes||[]),{id,c:$('scCat').value,t:n,p:x}];S.extras=[...S.extras,id];render()}
+ else if(t.dataset.delsc){const id=t.dataset.delsc;S.myScenes=S.myScenes.filter(s=>s.id!==id);S.extras=S.extras.filter(e=>e!==id);render()}
  else if(t.dataset.x){const x=t.dataset.x;S.extras=S.extras.includes(x)?S.extras.filter(e=>e!==x):[...S.extras,x];render()}
  else if(t.id==='genGo'){runGen();render()}
  else if(t.dataset.t){S.tab=t.dataset.t;render();if(window.innerWidth<980)$('h-out').scrollIntoView({behavior:'smooth'})}
@@ -806,7 +821,7 @@ function start(d){
  if(!Array.isArray(S.extras))S.extras=[];
  if(!S.gen||!S.gen.goal)S.gen=JSON.parse(JSON.stringify(DEF.gen));
  if(!S.fid)S.fid='max';
- if(!Array.isArray(S.done))S.done=[];if(!S.subj)S.subj='one';if(!S.pace)S.pace='even';
+ if(!Array.isArray(S.done))S.done=[];if(!Array.isArray(S.myScenes))S.myScenes=[];if(!S.subj)S.subj='one';if(!S.pace)S.pace='even';
  syncForm();render();
 }
 try{if(location.hostname.endsWith('github.io')&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
