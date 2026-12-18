@@ -1,0 +1,1 @@
+{"name":"age-morph-studio","private":true,"scripts":{"test":"node tests/spec-scenarios.test.js","validate":"openspec validate --specs --strict"},"devDependencies":{"jsdom":"^24.0.0"}}

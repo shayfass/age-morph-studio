@@ -9,3 +9,9 @@
 - ציון מוכנות, תוכנית עריכה, פרומפט מוזיקה והשוואת עלויות
 
 קובץ אחד: `index.html`, בלי התקנה ובלי שרת.
+
+## פיתוח לפי OpenSpec
+
+- הדרישות: `openspec/specs/` (7 יכולות, 23 תרחישים)
+- בדיקות: `npm install && npm test` מריץ כל תרחיש מה-specs מול `index.html`
+- שינוי חדש: `/openspec-propose` ← `/openspec-apply-change` ← `npm test` ← `openspec archive`
