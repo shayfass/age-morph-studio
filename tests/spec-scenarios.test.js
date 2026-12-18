@@ -4,7 +4,7 @@ const HTML=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 function app(url='https://example.com/'){
  const dom=new JSDOM(HTML,{runScripts:'dangerously',url});const w=dom.window,d=w.document,errs=[];
  w.addEventListener('error',e=>errs.push(e.message));
- w.navigator.clipboard={writeText:t=>{w.__clip=t;return Promise.resolve()}};
+ w.Element.prototype.scrollIntoView=()=>{};w.navigator.clipboard={writeText:t=>{w.__clip=t;return Promise.resolve()}};
  const $=id=>d.getElementById(id);
  const set=(id,v)=>{const e=$(id);if(e.type==='checkbox')e.checked=v;else e.value=v;e.dispatchEvent(new w.Event('input',{bubbles:true}))};
  const tab=t=>d.querySelector(`[data-t=${t}]`).click();
@@ -44,13 +44,17 @@ t('prompt-builder','Kling with 7 seconds',A=>{A.set('tool','kling');A.set('sec',
 t('prompt-builder','Sora',A=>{A.set('tool','sora');A.tab('frames');ok(A.pres().filter(p=>/gradually grows/.test(p)).every(p=>/Start frame = the age \d+ keyframe/.test(p)&&/final frame/.test(p)),'sora')});
 t('prompt-builder','Video addition',A=>{A.set('customVid','warm smile at the end');A.tab('frames');ok(A.pres().filter(p=>/gradually grows/.test(p)).every(p=>/warm smile at the end$/.test(p)),'trans');A.tab('single');ok(/warm smile at the end$/.test(A.pres()[0]),'single')});
 t('guided-generation','Create and use',A=>{A.tab('lib');A.$('scName').value="Grandma's kitchen";A.$('scText').value='Same kitchen table at every age.';A.$('scSave').click();A.tab('frames');ok(A.pres().filter(p=>/gradually grows/.test(p)).every(p=>/Special elements:.*Same kitchen table/.test(p)),'scene');ok(JSON.parse(A.w.localStorage.getItem('ageStudio')).myScenes.length===1,'persist')});
-t('quality-scoring','Trim needed',A=>{A.set('tool','kling');A.set('sec','6');A.tab('frames');ok(/האצה גדולה מדי/.test(A.d.querySelectorAll('.lv')[A.d.querySelectorAll('.lv').length-1].textContent),'no tip')});
+t('quality-scoring','Trim needed',A=>{A.set('tool','kling');A.set('sec','6');A.tab('frames');ok(/הכלי מייצר 10 שנ׳ ותכננת 6/.test(A.d.querySelectorAll('.lv')[A.d.querySelectorAll('.lv').length-1].textContent),'no tip')});
 t('smoothness-audit','All tools × pacing: seams, lengths, identical keyframe setup',A=>{
  for(const tool of ['flow','kling','hailuo','dreamina','runway','sora','generic'])for(const pace of ['even','slow','build']){A.set('tool',tool);A.set('pace',pace);A.ages([1,6,14,18,25]);A.tab('frames');
   const P=A.pres(),T=P.filter(p=>/gradually grows/.test(p)),K=P.filter(p=>/^photo|^[a-z].* of a /.test(p)&&!/gradually/.test(p));
   ok(T.length===4,tool+pace+' count');
   T.forEach(p=>{ok(/Hold still/.test(p)&&/FACE LOCK|reference/.test(p)&&/kept consistent/.test(p),tool+' seam/id/bg');const g=p.match(/Generate a (\d+)-second/);const L={flow:[4,6,8],kling:[5,10],hailuo:[6,10],dreamina:[5,10],runway:[5,10],sora:[4,8,12]}[tool];if(L)ok(g?L.includes(+g[1]):L.includes(+p.match(/Duration about (\d+)/)[1]),tool+pace+' len')});
   const key=k=>k.split('\n').filter(l=>/^(Background|Expression|Keep)/.test(l)).map(l=>l.replace(/Color: [^.]+\./,'')).join('|');ok(new Set(K.map(key)).size===1,tool+' keyframes differ')}});
+
+t('quality-scoring','Points add up',A=>{A.tab('frames');for(const lv of A.d.querySelectorAll('.lv')){const r=[...lv.querySelectorAll('.pp')].map(x=>x.textContent.match(/(\d+)\/(\d+)/));const max=r.reduce((s,m)=>s+ +m[2],0),got=r.reduce((s,m)=>s+ +m[1],0);ok(max===100,'max '+max);ok(lv.querySelector('summary').textContent.includes(got+'/100'),'sum')}});
+t('quality-scoring','Fix button',A=>{A.set('birth','');A.tab('frames');const b=A.d.querySelector('.lv [data-go=birth]');ok(b,'no fix btn');b.click();ok(A.$('birth').closest('label').classList.contains('flash'),'no highlight');A.set('ref',false);const r=A.d.querySelector('#tips [data-go=ref]');r.click();return new Promise(res=>setTimeout(()=>{ok(A.$('ref').checked,'ref not checked');res()},450))});
+t('quality-scoring','Gap fix',A=>{A.ages([1,40]);A.d.querySelector('#tips [data-go=fillGaps]').click();ok(A.d.querySelectorAll('[data-a][aria-pressed=true]').length>2,'not filled')});
 
 (async()=>{let pass=0;
  for(const s of T){const A=app();await new Promise(r=>setTimeout(r,60));
