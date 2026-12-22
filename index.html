@@ -220,6 +220,16 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;background
 dialog{border:0;border-radius:14px;padding:18px;width:min(640px,92vw);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0008}
 dialog textarea{font:13px/1.5 ui-monospace,Menlo,monospace;margin-top:8px}
 .jump{display:none}@media(max-width:979px){.jump{display:flex;align-items:center;position:fixed;bottom:14px;inset-inline-start:14px;min-height:48px;padding:0 18px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-weight:700;text-decoration:none;box-shadow:0 4px 14px #0004;z-index:5}}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px;border:2px dashed var(--acc);border-radius:14px;cursor:pointer;text-align:center;color:var(--ink);font-size:15px}
+.drop span{color:var(--mute);font-size:13px}.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop.over{background:var(--card)}
+.verdict{border-radius:12px;padding:12px 14px;margin:12px 0;border-inline-start:5px solid var(--mute);background:var(--card)}.verdict b{display:block;font-size:17px}.verdict span{font-size:13px;color:var(--mute)}.verdict ul{margin:8px 0 0;padding-inline-start:18px;font-size:14px}
+.v-good{border-color:var(--ok)}.v-mid{border-color:#e8b33a}.v-bad{border-color:var(--warn)}
+.aipanel{margin:12px 0}.aipanel .all{width:100%}.aipanel .all:disabled{opacity:.6}
+.phs{display:grid;gap:12px;margin-top:12px}.ph{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:10px}
+.ph img{width:120px;height:150px;object-fit:cover;border-radius:8px;background:var(--card)}.phb{display:flex;flex-direction:column;gap:6px}
+.phh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.phh b{flex:1;overflow-wrap:anywhere;font-size:14px}
+.aib{background:var(--card);border-radius:10px;padding:8px 10px;font-size:14px}.aib p{margin:4px 0}
+@media(max-width:600px){.ph{grid-template-columns:minmax(0,1fr)}.ph img{width:100%;height:220px}}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .add[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .pc.sel{border-color:var(--acc)}
@@ -398,7 +408,7 @@ function fill(id,obj){$(id).innerHTML=Object.entries(obj).map(([k,v])=>`<option 
 ['style','bg','cam','trans','light','mood','open','end','grade'].forEach(k=>fill(k,OPT[k]));
 fill('tool',TOOLS);
 $('presets').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="chip preset" data-p="${i}">${p[0]}</button>`).join('');
-const TABS=[['gen','מחולל לפי קריטריונים'],['frames','פריימים + מעברים'],['single','פרומפט יחיד'],['neg','פרומפט שלילי'],['edit','תוכנית עריכה'],['cost','כלי ועלות'],['lib','ספריית סצנות'],['track','מעקב הפקה'],['fix','פתרון בעיות'],['check','צ׳קליסט']];
+const TABS=[['gen','מחולל לפי קריטריונים'],['photos','בדיקת תמונות'],['frames','פריימים + מעברים'],['single','פרומפט יחיד'],['neg','פרומפט שלילי'],['edit','תוכנית עריכה'],['cost','כלי ועלות'],['lib','ספריית סצנות'],['track','מעקב הפקה'],['fix','פתרון בעיות'],['check','צ׳קליסט']];
 $('tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" class="tab" role="tab" data-t="${k}">${l}</button>`).join('');
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -755,6 +765,79 @@ function runGen(){
   S.ref?'נאמנות לפנים הוגדרה למקסימלית, כדי שהדמות תישאר כמו בתמונה.':'אין תמונת רפרנס – כדאי להתחיל מדף הדמות כדי לשמור על עקביות.'];
  syncForm();
 }
+// ---- photo check
+const PH=[];let SAMPLE=null,SAMPLE_IMG=false,AI={busy:false,err:'',overall:null};
+try{window.claude?.use?.('sample').then(s=>{SAMPLE=s;if(s&&s.limits)s.limits().then(l=>{SAMPLE_IMG=!!(l&&l.images);if(S.tab==='photos')render()}).catch(()=>{})})}catch(e){}
+function analyzePixels(d,w,h){
+ const n=w*h,L=new Float32Array(n);let sum=0,sat=0,clipHi=0,clipLo=0,rs=0,bs=0;
+ for(let i=0;i<n;i++){const r=d[i*4]/255,g=d[i*4+1]/255,b=d[i*4+2]/255,l=.299*r+.587*g+.114*b;L[i]=l;sum+=l;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);sat+=mx?(mx-mn)/mx:0;if(l>.97)clipHi++;if(l<.03)clipLo++;rs+=r;bs+=b}
+ const mean=sum/n;let v=0;for(let i=0;i<n;i++)v+=(L[i]-mean)**2;const std=Math.sqrt(v/n);
+ let lap=0,lm=0,c=0;const lv=[];for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;const q=(4*L[i]-L[i-1]-L[i+1]-L[i-w]-L[i+w])*255;lv.push(q);lm+=q;c++}
+ lm/=c||1;for(const q of lv)lap+=(q-lm)**2;
+ return {mean,std,sharp:c?lap/c:0,bw:sat/n<.06,clip:(clipHi+clipLo)/n,warm:(rs-bs)/n};
+}
+const AR_NUM={'9:16':9/16,'16:9':16/9,'1:1':1};
+function cropLoss(w,h){const t=AR_NUM[S.ar],a=w/h;return a>t?1-t/a:1-a/t}
+function photoChecks(p){
+ const m=p.m,sh=Math.min(p.w,p.h),loss=cropLoss(p.w,p.h);
+ return [
+  {ok:sh>=600,w:25,name:`רזולוציה (${p.w}×${p.h})`,why:sh>=1024?'חדה מספיק לכל כלי.':'בינונית – תעבוד, ועדיף להגדיל רזולוציה בשחזור.',fix:'התמונה קטנה מדי. חפש סריקה או קובץ מקורי גדול יותר (לפחות 1024 פיקסלים בצד הקצר).',go:''},
+  {ok:m.sharp>=50,w:25,name:`חדות (${Math.round(m.sharp)})`,why:m.sharp>=120?'הפנים חדות.':'חדות סבירה – פרומפט השחזור יחדד.',fix:'התמונה מטושטשת. בחר תמונה חדה יותר, או השתמש במצב "תמונה אמיתית לכל גיל" שמשחזר וחדד.',go:'real'},
+  {ok:m.mean>=.28&&m.mean<=.72&&m.clip<.06,w:20,name:`חשיפה (${Math.round(m.mean*100)}%)`,why:'לא חשוכה ולא שרופה.',fix:m.mean<.28?'התמונה חשוכה מדי – הפנים יאבדו פרטים. הבהר אותה או בחר אחרת.':m.mean>.72?'התמונה בהירה מדי – פרטים בפנים נשרפים.':'יש אזורים שרופים או שחורים לגמרי.',go:''},
+  {ok:m.std>=.14,w:15,name:'ניגודיות',why:'יש עומק ופרטים.',fix:'התמונה שטוחה ודהויה – פרומפט השחזור ישפר, אבל עדיף מקור טוב יותר.',go:''},
+  {ok:loss<=.35,w:15,name:`התאמה ליחס ${S.ar}`,why:`נחתך רק ${Math.round(loss*100)}% כדי להתאים למסך.`,fix:`צריך לחתוך ${Math.round(loss*100)}% מהתמונה ל-${S.ar}. בחר תמונה ${AR_NUM[S.ar]<1?'לאורך':'לרוחב'} או יחס מסך אחר.`,go:'ar'}
+ ];
+}
+function photoScore(p){if(!p.m)return null;const C=photoChecks(p);return {C,sc:pts(C)}}
+function setReport(){
+ const A=ages(),ok=PH.filter(p=>p.m),R=[],ageOf=p=>p.age==='ref'?null:p.age===''?null:+p.age;
+ const covered=new Set(ok.map(ageOf).filter(x=>x!=null)),missing=A.filter(a=>!covered.has(a)),extra=[...covered].filter(a=>!A.includes(a));
+ const refP=ok.find(p=>p.age==='ref');
+ if(ok.length>1){const ms=ok.map(p=>p.m.mean),mu=ms.reduce((a,b)=>a+b)/ms.length,sd=Math.sqrt(ms.reduce((s,x)=>s+(x-mu)**2,0)/ms.length);if(sd>.1)R.push('התאורה שונה מאוד בין התמונות. השתמש בפרומפט השחזור (מצב אלבום) כדי ליישר תאורה וצבע.');
+  const bw=ok.filter(p=>p.m.bw).length;if(bw&&bw<ok.length)R.push(`${bw} תמונות בשחור-לבן ו-${ok.length-bw} בצבע. בחר גרייד "משחור-לבן לצבע", או צבע אותן בשחזור.`)}
+ const sc=ok.map(p=>photoScore(p).sc),weak=ok.filter((p,i)=>sc[i]<70);
+ if(weak.length)R.push(`${weak.length} תמונות חלשות טכנית (${weak.map(p=>p.name).join(', ')}) – החלף או שחזר אותן.`);
+ const albumCount=ok.filter(p=>ageOf(p)!=null).length;
+ if(albumCount>=2&&missing.length)R.push(`אין תמונה לגילאים: ${missing.map(a=>a<=1?'תינוק':a).join(', ')}. הוסף תמונות, או הסר את הגילאים האלה מהתוכנית.`);
+ if(extra.length)R.push(`יש תמונות לגילאים שלא בתוכנית: ${extra.join(', ')}.`);
+ if(!refP&&albumCount<2&&ok.length)R.push('סמן תמונה אחת כ"רפרנס" (הכי חדה, פנים מלפנים), או שייך תמונות לגילאים.');
+ const avg=sc.length?Math.round(sc.reduce((a,b)=>a+b)/sc.length):0;
+ const v=!ok.length?null:avg>=80&&!weak.length&&R.length<=1?['good','התמונות מתאימות – התוצאה צפויה לצאת טובה']:avg>=60?['mid','אפשר לעבוד איתן – עם השינויים למטה התוצאה תשתפר']:['bad','עדיין לא – התמונות צפויות לפגוע בתוצאה'];
+ return {R,missing,extra,avg,v,refP,albumCount};
+}
+function loadPhoto(file){
+ const p={id:'p'+Date.now()+Math.random().toString(36).slice(2,6),name:file.name.slice(0,40),url:URL.createObjectURL(file),age:'',m:null,err:'',ai:null};PH.push(p);
+ const img=new Image();img.onload=()=>{p.w=img.naturalWidth;p.h=img.naturalHeight;const k=Math.min(1,256/Math.max(p.w,p.h)),cw=Math.max(8,Math.round(p.w*k)),ch=Math.max(8,Math.round(p.h*k));
+  const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,cw,ch);p.m=analyzePixels(x.getImageData(0,0,cw,ch).data,cw,ch);p.img=img;
+  if(p.age===''){const A=ages();const used=new Set(PH.map(q=>q.age));const f=A.find(a=>!used.has(String(a)));if(f!=null&&PH.filter(q=>q.m).length>1)p.age=String(f)}render()};
+ img.onerror=()=>{p.err='הדפדפן לא מצליח לפתוח את הקובץ. אם זה HEIC מאייפון – המר ל-JPG ונסה שוב.';render()};img.src=p.url;
+}
+function shrink(p){return new Promise(r=>{const k=Math.min(1,768/Math.max(p.w,p.h)),cv=document.createElement('canvas');cv.width=Math.round(p.w*k);cv.height=Math.round(p.h*k);cv.getContext('2d').drawImage(p.img,0,0,cv.width,cv.height);cv.toBlob(b=>r(b),'image/jpeg',.85)})}
+async function runAI(){
+ const ok=PH.filter(p=>p.m);if(!SAMPLE||!ok.length||AI.busy)return;AI.busy=true;AI.err='';render();
+ try{
+  for(let i=0;i<ok.length;i+=6){const B=ok.slice(i,i+6),blobs=await Promise.all(B.map(shrink));
+   const lab=B.map((p,j)=>`Image ${j+1}: ${p.age==='ref'?'reference photo (age unknown)':p.age?'assigned to age '+p.age:'no age assigned'}`).join('\n');
+   const res=await SAMPLE.json(`You review photos for an AI "aging morph" video (one person growing from baby to adult; each photo becomes a keyframe or the face reference). Subject mode: ${S.subj==='couple'?'a couple (two people side by side)':'one person'}. Target aspect ${S.ar}.\n${lab}\nFor EACH image judge concept fit: number of people, whether the face is clearly visible, roughly frontal (not profile), large enough (face share of frame), occlusions (sunglasses, hat, hand, hair over eyes, mask, strong shadow), apparent age vs assigned age, expression, background clutter. Then give an overall verdict on whether the final video will turn out well and the 3 most important changes. Write all text fields in Hebrew, short and concrete. Return JSON only: {"images":[{"i":1,"people":1,"face_visible":true,"frontal":true,"face_size":"small|medium|large","occlusions":["..."],"apparent_age":6,"age_ok":true,"suitability":0-100,"good":["..."],"fixes":["..."]}],"overall":{"verdict":"good|mid|bad","summary":"...","top_changes":["..."]}}`,{images:blobs,modelTier:'default'});
+   (res&&res.images||[]).forEach(r=>{const p=B[(r.i|0)-1];if(p)p.ai=r});if(res&&res.overall)AI.overall=res.overall}
+ }catch(e){AI.err=e&&e.code==='rate_limited'?'הגעת למגבלת השימוש. נסה שוב בעוד כמה דקות.':e&&e.code==='not_granted'?'הבדיקה לא אושרה.':'הבדיקה נכשלה. נסה שוב.'}
+ AI.busy=false;render();
+}
+function aiBlock(p){const a=p.ai;if(!a)return '';const fl=[a.people!=null&&`${a.people} ${a.people===1?'אדם':'אנשים'}`,a.face_visible===false?'פנים לא נראות':'פנים נראות',a.frontal===false?'לא מלפנים':'מלפנים',a.face_size&&('פנים '+{small:'קטנות',medium:'בגודל בינוני',large:'גדולות'}[a.face_size]),a.apparent_age!=null&&`נראה בן ${a.apparent_age}${a.age_ok===false?' – לא תואם לגיל ששויך':''}`].filter(Boolean);
+ return `<div class="aib"><b>בדיקת Claude · ${esc(a.suitability??'')}/100</b><p>${fl.map(esc).join(' · ')}</p>${(a.occlusions||[]).length?`<p>מסתיר: ${esc(a.occlusions.join(', '))}</p>`:''}${(a.good||[]).length?`<ul class="frs">${a.good.map(x=>`<li class="fr y"><div><b>${esc(x)}</b></div></li>`).join('')}</ul>`:''}${(a.fixes||[]).length?`<ul class="frs">${a.fixes.map(x=>`<li class="fr n"><div><b>${esc(x)}</b></div></li>`).join('')}</ul>`:''}</div>`}
+function photosTab(){
+ const A=ages(),rep=setReport(),opt=p=>`<option value="">בחר גיל…</option><option value="ref"${p.age==='ref'?' selected':''}>תמונת רפרנס</option>`+[...new Set([...A,...(p.age&&p.age!=='ref'?[+p.age]:[])])].sort((a,b)=>a-b).map(a=>`<option value="${a}"${p.age===String(a)?' selected':''}>${a<=1?'תינוק':'גיל '+a}</option>`).join('');
+ const canAI=SAMPLE&&SAMPLE_IMG;
+ return `<label class="drop" id="drop"><input type="file" id="photoIn" accept="image/*" multiple><b>העלה תמונות או גרור לכאן</b><span>JPG או PNG · אפשר כמה ביחד · הבדיקה הטכנית רצה במכשיר שלך והתמונות לא נשמרות</span></label>
+ ${rep.v?`<div class="verdict v-${rep.v[0]}"><b>${rep.v[1]}</b><span>ממוצע טכני ${rep.avg}/100 · ${PH.filter(p=>p.m).length} תמונות</span>${rep.R.length?`<ul>${rep.R.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
+ <div class="row">${rep.refP?`<button type="button" class="btn" id="phRef">השתמש ברפרנס בפרויקט</button>`:''}${rep.albumCount>=2?`<button type="button" class="btn" id="phAlbum">עבור למצב אלבום</button>`:''}${rep.extra.length?`<button type="button" class="btn ghost" id="phAges">הוסף את גילאי התמונות לתוכנית</button>`:''}</div></div>`:''}
+ ${PH.length?(canAI?`<div class="aipanel"><button type="button" class="all" id="aiGo"${AI.busy?' disabled':''}>${AI.busy?'Claude בודק את התמונות…':'בדוק התאמה לקונספט עם Claude'}</button><p class="hint">שולח את התמונות (מוקטנות) ל-Claude רק בלחיצה: כמה אנשים, האם הפנים נראות ומלפנים, מה מסתיר, האם הגיל נראה נכון, ומה לשנות.</p>${AI.err?`<p class="hint" style="color:var(--warn)">${esc(AI.err)}</p>`:''}${AI.overall?`<div class="verdict v-${esc(AI.overall.verdict)}"><b>סיכום Claude: ${esc(AI.overall.summary||'')}</b>${(AI.overall.top_changes||[]).length?`<ul>${AI.overall.top_changes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`:''}</div>`:`<p class="hint">בדיקת התאמה לקונספט עם Claude (פנים, זווית, גיל) זמינה כשפותחים את הכלי ב-Claude. הבדיקה הטכנית כאן עובדת בכל מקום.</p>`):''}
+ <div class="phs">${PH.map(p=>{const s=photoScore(p);return `<div class="ph"><img src="${p.url}" alt=""><div class="phb"><div class="phh"><b>${esc(p.name)}</b>${s?`<span class="lvb l${lvOf(s.sc)[2]}">${s.sc}/100</span>`:''}<button type="button" class="copy" data-rm="${p.id}" aria-label="הסר">הסר</button></div>
+  <label>שייך ל<select data-pa="${p.id}">${opt(p)}</select></label>
+  ${p.err?`<p class="hint" style="color:var(--warn)">${esc(p.err)}</p>`:s?`<ul class="frs">${rows(s.C)}</ul>`:'<p class="hint">מנתח…</p>'}${aiBlock(p)}</div></div>`}).join('')}</div>
+ ${PH.length?'':`<div class="panel"><h3 style="font-size:17px;margin-bottom:6px">מה עושה תמונה טובה לסרטון</h3><ol class="checklist"><li>אדם אחד, פנים מלפנים, בלי משקפי שמש או כובע.</li><li>הפנים תופסות לפחות שליש מגובה התמונה.</li><li>חדה, לא חשוכה, לפחות 1024 פיקסלים בצד הקצר.</li><li>תמונה לכל גיל בתוכנית, או תמונת רפרנס אחת טובה.</li></ol></div>`}`;
+}
+
 function render(){
  const A=ages();
  $('strip').innerHTML=A.map(a=>{const s=Math.round(18+Math.min(a,25)*1.4);return `<div><i style="width:${s}px;height:${Math.round(s*1.15)}px"></i><span>${ageLbl(a)}</span><b></b></div>`}).join('');
@@ -768,7 +851,7 @@ function render(){
  $('fidBox').style.display=$('fidHint').style.display=S.ref?'':'none';
  quality();
  let h='';
- if(A.length<2&&S.tab!=='gen'&&S.tab!=='lib'&&S.tab!=='track'){h='<p>בחר לפחות שני גילאים.</p>'}
+ if(A.length<2&&S.tab!=='gen'&&S.tab!=='lib'&&S.tab!=='track'&&S.tab!=='photos'){h='<p>בחר לפחות שני גילאים.</p>'}
  else if(S.tab==='frames'){
   if(!S.ref&&!S.real){h+='<h3 class="sec-h" style="margin-top:4px">שלב 0 · דף דמות</h3>'+card('דף דמות','מייצרים פעם אחת ומעלים כרפרנס לכל התמונות',sheetPrompt(),'אין לך תמונת רפרנס, לכן זה הצעד שהכי משפר עקביות.')}
   h+=`<h3 class="sec-h"${S.ref?' style="margin-top:4px"':''}>שלב 1 · תמונות מפתח</h3><p class="hint" style="margin:-4px 0 10px">איפה: Nano Banana Pro ב-Google Flow או באפליקציית Gemini (יש מסלול חינמי). העלה את תמונת הרפרנס${S.ref?'':' / דף הדמות'} עם כל פרומפט.${S.ref?' לנאמנות מקסימלית: העלה תמיד את התמונה המקורית, לא תמונה שנוצרה בשלב קודם, ובדוק כל תמונה מול המקור לפני שממשיכים לווידאו.':''}</p>`;
@@ -785,6 +868,8 @@ function render(){
   h=editPlan();
  }else if(S.tab==='cost'){
   h=costTab();
+ }else if(S.tab==='photos'){
+  h=photosTab();
  }else if(S.tab==='track'){
   h=trackTab();
  }else if(S.tab==='lib'){
@@ -818,6 +903,11 @@ document.addEventListener('click',e=>{
  else if(t.id==='scSave'){const n=$('scName').value.trim(),x=$('scText').value.trim();if(!n||!x){$('scMsg').textContent='צריך שם ותיאור.';return}const id='my-'+Date.now();S.myScenes=[...(S.myScenes||[]),{id,c:$('scCat').value,t:n,p:x}];S.extras=[...S.extras,id];render()}
  else if(t.dataset.delsc){const id=t.dataset.delsc;S.myScenes=S.myScenes.filter(s=>s.id!==id);S.extras=S.extras.filter(e=>e!==id);render()}
  else if(t.dataset.x){const x=t.dataset.x;S.extras=S.extras.includes(x)?S.extras.filter(e=>e!==x):[...S.extras,x];render()}
+ else if(t.dataset.rm){const i=PH.findIndex(x=>x.id===t.dataset.rm);if(i>-1){URL.revokeObjectURL(PH[i].url);PH.splice(i,1)}render()}
+ else if(t.id==='aiGo'){runAI()}
+ else if(t.id==='phRef'){S.ref=true;S.real=false;S.fid='max';syncForm();render();$('refAge').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('refAge').focus(),350)}
+ else if(t.id==='phAlbum'){S.real=true;S.ref=false;syncForm();render()}
+ else if(t.id==='phAges'){S.ages=[...new Set([...S.ages,...setReport().extra])];render()}
  else if(t.dataset.go){const g=t.dataset.go;
   if(g==='fillGaps'){fillGaps();render();return}
   if(g.startsWith('tab:')){S.tab=g.slice(4);render();$('h-out').scrollIntoView({behavior:'smooth'});return}
@@ -838,8 +928,14 @@ document.addEventListener('click',e=>{
  else if(t.id==='copyAll'){const p=[...document.querySelectorAll('#out pre')].map(p=>p.textContent);copy(p.length?p.join('\n\n---\n\n'):$('out').innerText,t)}
 });
 $('out').addEventListener('change',e=>{const g=e.target.dataset.g;if(g){S.gen[g]=e.target.value}
+ if(e.target.id==='photoIn'){[...e.target.files].forEach(loadPhoto);render();return}
+ const pa=e.target.dataset.pa;if(pa){const p=PH.find(x=>x.id===pa);if(p){if(e.target.value==='ref')PH.forEach(q=>{if(q.age==='ref')q.age=''});p.age=e.target.value;if(p.ai)p.ai.age_ok=null}render();return}
  const dd=e.target.dataset.d;if(dd){S.done=e.target.checked?[...new Set([...S.done,dd])]:S.done.filter(x=>x!==dd);render()}});
 const KEYS=Object.keys(DEF).filter(k=>k!=='tab');
+$('out').addEventListener('dragover',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
+$('out').addEventListener('dragleave',e=>{const d=e.target.closest('#drop');if(d)d.classList.remove('over')});
+$('out').addEventListener('drop',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();[...e.dataTransfer.files].filter(f=>/^image\//.test(f.type)||/\.(heic|jpe?g|png|webp)$/i.test(f.name)).forEach(loadPhoto);render()}});
+window.ageStudioTest={analyzePixels,photoChecks,setReport,PH,pts};
 $('customAge').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('addAge').click()}});
 function copy(txt,btn){
  const old=btn.dataset.l||(btn.dataset.l=btn.textContent);

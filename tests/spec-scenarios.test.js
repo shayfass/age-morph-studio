@@ -56,6 +56,18 @@ t('quality-scoring','Points add up',A=>{A.tab('frames');for(const lv of A.d.quer
 t('quality-scoring','Fix button',A=>{A.set('birth','');A.tab('frames');const b=A.d.querySelector('.lv [data-go=birth]');ok(b,'no fix btn');b.click();ok(A.$('birth').closest('label').classList.contains('flash'),'no highlight');A.set('ref',false);const r=A.d.querySelector('#tips [data-go=ref]');r.click();return new Promise(res=>setTimeout(()=>{ok(A.$('ref').checked,'ref not checked');res()},450))});
 t('quality-scoring','Gap fix',A=>{A.ages([1,40]);A.d.querySelector('#tips [data-go=fillGaps]').click();ok(A.d.querySelectorAll('[data-a][aria-pressed=true]').length>2,'not filled')});
 
+function img(w,h,f){const d=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,[r,g,b]=f(x,y);d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255}return d}
+const SHARP=(x,y)=>{const v=((x>>2)+(y>>2))%2?200:60;return [v,v*0.8,v*0.6]}, SHARPBW=(x,y)=>{const v=((x>>2)+(y>>2))%2?200:60;return [v,v,v]};
+function addPhoto(A,name,fn,age,W=1200,H=1600){const T=A.w.ageStudioTest;const p={id:'t'+name,name,url:'',w:W,h:H,age,m:T.analyzePixels(img(96,128,fn),96,128)};T.PH.push(p);return p}
+t('photo-check','Blurry dark photo',A=>{const T=A.w.ageStudioTest;const p=addPhoto(A,'dark',()=>[35,35,35],'');const C=T.photoChecks(p);const f=n=>C.find(c=>c.name.startsWith(n));ok(!f('חדות').ok&&!f('חשיפה').ok,'checks');ok(T.pts(C)<70,'score '+T.pts(C));ok(f('חדות').fix&&f('חשיפה').fix,'fixes')});
+t('photo-check','Sharp good photo',A=>{const T=A.w.ageStudioTest;const p=addPhoto(A,'good',SHARP,'');ok(T.pts(T.photoChecks(p))===100,T.photoChecks(p).filter(c=>!c.ok).map(c=>c.name))});
+t('photo-check','Assign age',A=>{const p=addPhoto(A,'a',SHARP,'');A.tab('photos');const s=A.d.querySelector(`[data-pa="${p.id}"]`);s.value='6';s.dispatchEvent(new A.w.Event('change',{bubbles:true}));ok(!A.w.ageStudioTest.setReport().missing.includes(6),'6 still missing')});
+t('photo-check','Mixed color and black-and-white',A=>{addPhoto(A,'c',SHARP,'1');addPhoto(A,'b',SHARPBW,'6');A.tab('photos');ok(/משחור-לבן לצבע/.test(A.d.querySelector('.verdict').textContent),'no grade tip')});
+t('photo-check','Missing ages',A=>{addPhoto(A,'c',SHARP,'1');addPhoto(A,'d',SHARP,'6');A.tab('photos');ok(/אין תמונה לגילאים: 14, 25/.test(A.d.querySelector('.verdict').textContent),'no missing list')});
+t('photo-check','Unavailable',A=>{addPhoto(A,'c',SHARP,'');A.tab('photos');ok(!A.$('aiGo')&&/זמינה כשפותחים את הכלי ב-Claude/.test(A.$('out').textContent),'ai shown');ok(A.d.querySelector('.ph .frs'),'local missing')});
+t('photo-check','Use as reference',A=>{A.set('ref',false);addPhoto(A,'r',SHARP,'ref');A.tab('photos');A.$('phRef').click();ok(A.$('ref').checked&&A.$('fid').value==='max','not applied')});
+t('photo-check','Album mode and ages',A=>{addPhoto(A,'c',SHARP,'1');addPhoto(A,'d',SHARP,'40');A.tab('photos');A.$('phAlbum').click();ok(A.$('real').checked,'album');A.tab('photos');A.$('phAges').click();ok(A.d.querySelector('[data-a="40"][aria-pressed=true]'),'age 40 not added')});
+
 (async()=>{let pass=0;
  for(const s of T){const A=app();await new Promise(r=>setTimeout(r,60));
   try{await s.fn(A);if(A.errs.length)throw new Error(A.errs[0]);pass++;console.log('✓',s.cap,'·',s.name)}catch(e){console.log('✗',s.cap,'·',s.name,'→',e.message)}}
